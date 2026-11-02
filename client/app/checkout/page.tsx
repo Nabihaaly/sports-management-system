@@ -56,37 +56,89 @@ const CheckoutContent = () => {
       : booking?.totalPricePKR;
 
   if (error && !booking) {
-    return <p className="text-red-600">{error}</p>;
+    return (
+      <p className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+        {error}
+      </p>
+    );
   }
 
   if (!booking) {
-    return <p>Loading...</p>;
+    return (
+      <div className="space-y-4" aria-busy="true">
+        <div className="h-4 w-24 animate-pulse rounded-2xl bg-mist" />
+        <div className="h-12 w-3/4 animate-pulse rounded-2xl bg-mist" />
+        <div className="h-72 animate-pulse rounded-3xl bg-mist" />
+      </div>
+    );
   }
+
+  const isSplit = booking.bookingType === "SPLIT";
+  const amountLabel = isSplit ? "Your share" : "Total";
+  const amountText = `Rs ${Number(amount ?? 0).toLocaleString()}`;
+
+  const participants: any[] = Array.isArray(booking.participants)
+    ? booking.participants
+    : [];
+
+  const participantName = (p: any) =>
+    p.displayName ||
+    p.name ||
+    p.user?.displayName ||
+    p.user?.name ||
+    (p.isCreator ? "Organiser" : "Player");
+
+  const participantBadge = (p: any) => {
+    if (p.invitationStatus === "DECLINED") {
+      return <span className="badge-danger">Declined</span>;
+    }
+    if (p.paymentStatus === "PAID") {
+      return <span className="badge-success">Paid</span>;
+    }
+    return <span className="badge-warning">Pending</span>;
+  };
 
   // Booking is confirmed only when everyone has paid
   if (booking.status === "CONFIRMED") {
     return (
-      <div className="rounded-xl border border-green-300 bg-green-50 p-6 text-center">
-        <h1 className="text-2xl font-bold">Booking confirmed ✓</h1>
+      <div className="card-dark p-6 text-center sm:p-10">
+        <span className="inline-flex items-center rounded-pill bg-lime px-3 py-1 text-xs font-semibold text-ink">
+          Confirmed
+        </span>
 
-        <p className="mt-2">
-          {booking.venueName} · {booking.courtName}
+        <h1 className="mt-4 font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
+          You&apos;re booked
+        </h1>
+
+        <p className="mt-3 text-sm text-white/70">
+          {isSplit
+            ? "Everyone has paid their share. See you on court."
+            : "Your slot is locked in. See you on court."}
         </p>
 
-        <p className="font-medium">
-          {booking.bookingDate} · {booking.startTime} - {booking.endTime}
-        </p>
+        <div className="card mt-8 text-left">
+          <p className="eyebrow">Booking details</p>
 
-        <p className="pt-2 text-lg font-bold">
-          {booking.bookingType === "SPLIT"
-            ? `Your share: Rs ${Number(amount ?? 0).toLocaleString()}`
-            : `Total: Rs ${Number(amount ?? 0).toLocaleString()}`}
-        </p>
+          <p className="mt-2 font-heading text-xl font-black uppercase leading-[0.95] tracking-tight text-ink">
+            {booking.courtName}
+          </p>
+          <p className="mt-1 text-sm text-muted">{booking.venueName}</p>
 
-        <Link
-          href="/dashboard"
-          className="mt-4 inline-block rounded bg-green-600 px-4 py-2 text-white"
-        >
+          <p className="mt-2 font-medium text-ink">
+            {booking.bookingDate} · {booking.startTime} - {booking.endTime}
+          </p>
+
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+            <span className="text-sm text-muted">
+              {isSplit ? "Your share paid" : "Total paid"}
+            </span>
+            <span className="font-heading text-xl font-black text-ink">
+              {amountText}
+            </span>
+          </div>
+        </div>
+
+        <Link href="/dashboard" className="btn-accent mt-8">
           Back to home
         </Link>
       </div>
@@ -100,20 +152,90 @@ const CheckoutContent = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Checkout</h1>
+      <p className="eyebrow">Checkout</p>
+      <h1 className="page-title mt-1">
+        {isSplit ? "Pay your share" : "Confirm your booking"}
+      </h1>
 
-      <div className="mt-4 space-y-1 rounded-xl border p-4">
-        <p><b>Venue:</b> {booking.venueName}</p>
-        <p><b>Address:</b> {booking.address}</p>
-        <p><b>Court:</b> {booking.courtName} ({booking.sport})</p>
-        <p><b>Date:</b> {booking.bookingDate}</p>
-        <p><b>Time:</b> {booking.startTime} - {booking.endTime}</p>
+      <div className="card mt-8 p-6">
+        <p className="eyebrow">Order summary</p>
 
-        <p className="pt-2 text-lg font-bold">
-          {booking.bookingType === "SPLIT"
-            ? `Your share: Rs ${Number(amount ?? 0).toLocaleString()}`
-            : `Total: Rs ${Number(amount ?? 0).toLocaleString()}`}
-        </p>
+        <dl className="mt-4 space-y-3 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">Court</dt>
+            <dd className="text-right font-medium text-ink">
+              {booking.courtName} ({booking.sport})
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">Venue</dt>
+            <dd className="text-right font-medium text-ink">
+              {booking.venueName}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">Address</dt>
+            <dd className="text-right font-medium text-ink">
+              {booking.address}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">Date</dt>
+            <dd className="text-right font-medium text-ink">
+              {booking.bookingDate}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">Time</dt>
+            <dd className="text-right font-medium text-ink">
+              {booking.startTime} - {booking.endTime}
+            </dd>
+          </div>
+        </dl>
+
+        {isSplit && participants.length > 0 && (
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="eyebrow">Participants</p>
+
+            <ul className="mt-3 space-y-2">
+              {participants.map((p: any, index: number) => (
+                <li
+                  key={p.id ?? p.userId ?? index}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-mist/60 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">
+                      {participantName(p)}
+                      {p.isCreator && (
+                        <span className="ml-2 text-xs font-medium text-muted">
+                          Organiser
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-xs text-muted">
+                      Rs {Number(p.amountPKR ?? 0).toLocaleString()}
+                    </p>
+                  </div>
+                  {participantBadge(p)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="card-lime mt-6 flex items-center justify-between p-5">
+          <div>
+            <p className="eyebrow text-ink/60">{amountLabel}</p>
+            {isSplit && booking.totalPricePKR != null && (
+              <p className="mt-1 text-xs text-ink/70">
+                of Rs {Number(booking.totalPricePKR).toLocaleString()} total
+              </p>
+            )}
+          </div>
+          <span className="font-heading text-3xl font-black uppercase tracking-tight text-ink">
+            {amountText}
+          </span>
+        </div>
       </div>
 
       {error && (
@@ -124,41 +246,45 @@ const CheckoutContent = () => {
 
       {booking.bookingType === "SPLIT" ? (
         hasPaid ? (
-          <div className="mt-4 rounded-lg bg-blue-50 p-4 text-center">
-            <p className="font-semibold text-green-700">
-              Your share has been paid ✓
+          <div className="card-dark mt-6 text-center">
+            <span className="badge-success">Your share is paid</span>
+
+            <p className="mt-3 font-heading text-2xl font-black uppercase leading-[0.95] tracking-tight text-white">
+              Waiting for the others
             </p>
 
-            <p className="mt-2 text-sm text-gray-600">
-              Waiting for the other participants to complete their payments.
-              Your booking will be confirmed once everyone has paid.
+            <p className="mt-2 text-sm text-white/70">
+              Your booking will be confirmed once everyone has paid their
+              share.
             </p>
           </div>
         ) : (
           <>
-            <p className="mt-4 text-sm text-gray-500">
+            <p className="mt-6 text-sm text-muted">
               You have 20 minutes to complete your split booking payment.
             </p>
 
             <button
+              type="button"
               onClick={handleConfirm}
               disabled={loading}
-              className="mt-2 rounded bg-green-600 px-5 py-2 text-white disabled:opacity-50"
+              className="btn-primary mt-3 w-full"
             >
-              {loading ? "Processing..." : "Confirm booking"}
+              {loading ? "Processing..." : `Pay ${amountText}`}
             </button>
           </>
         )
       ) : (
         <>
-          <p className="mt-4 text-sm text-gray-500">
+          <p className="mt-6 text-sm text-muted">
             Your slot is held for 10 minutes.
           </p>
 
           <button
+            type="button"
             onClick={handleConfirm}
             disabled={loading}
-            className="mt-2 rounded bg-green-600 px-5 py-2 text-white disabled:opacity-50"
+            className="btn-primary mt-3 w-full"
           >
             {loading ? "Processing..." : "Confirm booking"}
           </button>
@@ -172,7 +298,15 @@ const Page = () => {
   return (
     <RequireRole role="PLAYER">
       <div className="page-narrow max-w-xl">
-        <Suspense fallback={<p className="text-sm text-muted">Loading...</p>}>
+        <Suspense
+          fallback={
+            <div className="space-y-4" aria-busy="true">
+              <div className="h-4 w-24 animate-pulse rounded-2xl bg-mist" />
+              <div className="h-12 w-3/4 animate-pulse rounded-2xl bg-mist" />
+              <div className="h-72 animate-pulse rounded-3xl bg-mist" />
+            </div>
+          }
+        >
           <CheckoutContent />
         </Suspense>
       </div>

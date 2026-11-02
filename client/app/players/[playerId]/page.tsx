@@ -10,7 +10,7 @@ import {
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-
+import toast from "react-hot-toast";
 
 const Page = () => {
   const params = useParams();
@@ -22,9 +22,9 @@ const Page = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sendingRequest, setSendingRequest] = useState(false);
-const [requestSent, setRequestSent] = useState(false);
-const [friendError, setFriendError] = useState("");
-const [friendMessage, setFriendMessage] = useState("");
+  const [requestSent, setRequestSent] = useState(false);
+  const [friendError, setFriendError] = useState("");
+  const [friendMessage, setFriendMessage] = useState("");
 
   useEffect(() => {
     if (!id) return;
@@ -42,27 +42,29 @@ const [friendMessage, setFriendMessage] = useState("");
   }, [id]);
 
   const handleAddFriend = async () => {
-  if (!profile) return;
+    if (!profile) return;
 
-  try {
-    setSendingRequest(true);
-    setFriendError("");
-    setFriendMessage("");
+    try {
+      setSendingRequest(true);
+      setFriendError("");
+      setFriendMessage("");
 
-    const result = await sendFriendRequest(profile.id);
+      const result = await sendFriendRequest(profile.id);
 
-    setRequestSent(true);
-    setFriendMessage(result.message);
-  } catch (error) {
-    setFriendError(
-      error instanceof Error
-        ? error.message
-        : "Failed to send friend request"
-    );
-  } finally {
-    setSendingRequest(false);
-  }
-};
+      setRequestSent(true);
+      setFriendMessage(result.message);
+      toast.success(result.message || "Friend request sent");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to send friend request";
+      setFriendError(message);
+      toast.error(message);
+    } finally {
+      setSendingRequest(false);
+    }
+  };
 
   return (
     <RequireRole role="PLAYER">
@@ -91,7 +93,7 @@ const [friendMessage, setFriendMessage] = useState("");
 
             {/* Profile Header */}
             <div className="card p-6 sm:p-8">
-              <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+              <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-between">
 
                 {profile.profilePicture ? (
                   <img
@@ -105,7 +107,7 @@ const [friendMessage, setFriendMessage] = useState("");
                   </div>
                 )}
 
-                <div className="text-center sm:text-left">
+                <div className="flex-1 text-center sm:text-left">
                   <p className="eyebrow">Player card</p>
 
                   <h1 className="page-title mt-1">
@@ -129,6 +131,31 @@ const [friendMessage, setFriendMessage] = useState("");
                         : "Not available for matching"}
                     </span>
                   </div>
+                </div>
+
+                <div className="flex w-full shrink-0 flex-col items-center gap-2 sm:w-auto sm:items-end">
+                  <button
+                    type="button"
+                    onClick={handleAddFriend}
+                    disabled={sendingRequest || requestSent}
+                    className={`w-full sm:w-auto ${
+                      requestSent ? "btn-outline" : "btn-accent"
+                    }`}
+                  >
+                    {sendingRequest
+                      ? "Sending..."
+                      : requestSent
+                      ? "Request sent"
+                      : "Add friend"}
+                  </button>
+
+                  {friendMessage && (
+                    <p className="text-xs text-muted">{friendMessage}</p>
+                  )}
+
+                  {friendError && (
+                    <p className="text-xs text-danger">{friendError}</p>
+                  )}
                 </div>
               </div>
 
@@ -188,32 +215,6 @@ const [friendMessage, setFriendMessage] = useState("");
                 </p>
               )}
             </div>
-
-            <div className="mt-4">
-  <button
-    onClick={handleAddFriend}
-    disabled={sendingRequest || requestSent}
-    className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-  >
-    {sendingRequest
-      ? "Sending..."
-      : requestSent
-      ? "Request Sent"
-      : "Add Friend"}
-  </button>
-
-  {friendMessage && (
-    <p className="mt-2 text-sm text-green-600">
-      {friendMessage}
-    </p>
-  )}
-
-  {friendError && (
-    <p className="mt-2 text-sm text-red-600">
-      {friendError}
-    </p>
-  )}
-</div>
 
           </div>
         )}

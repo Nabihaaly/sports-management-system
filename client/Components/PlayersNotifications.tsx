@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 import {
   getReceivedFriendRequests,
@@ -63,8 +64,6 @@ export default function PlayersNotifications() {
       // Split invitations are returned as flat objects inside invitations.
       // The backend does not return invitationStatus, so do not filter by it.
       setSplitInvitations(invitationResult.invitations || []);
-
-      console.log("Split invitation API response:", invitationResult);
     } catch (err) {
       console.error("Error loading notifications:", err);
       setError("Unable to load notifications. Please try again.");
@@ -92,7 +91,7 @@ export default function PlayersNotifications() {
       );
     } catch (err) {
       console.error("Error accepting friend request:", err);
-      alert("Could not accept friend request. Please try again.");
+      toast.error("Could not accept friend request. Please try again.");
     } finally {
       setProcessingId(null);
     }
@@ -110,7 +109,7 @@ export default function PlayersNotifications() {
       );
     } catch (err) {
       console.error("Error declining friend request:", err);
-      alert("Could not decline friend request. Please try again.");
+      toast.error("Could not decline friend request. Please try again.");
     } finally {
       setProcessingId(null);
     }
@@ -127,10 +126,10 @@ export default function PlayersNotifications() {
         previous.filter((invitation) => invitation.bookingId !== bookingId)
       );
 
-      alert("Split booking invitation accepted!");
+      toast.success("Split booking invitation accepted!");
     } catch (err) {
       console.error("Error accepting split invitation:", err);
-      alert("Could not accept invitation. Please try again.");
+      toast.error("Could not accept invitation. Please try again.");
     } finally {
       setProcessingId(null);
     }
@@ -147,10 +146,10 @@ export default function PlayersNotifications() {
         previous.filter((invitation) => invitation.bookingId !== bookingId)
       );
 
-      alert("Split booking invitation declined.");
+      toast.success("Split booking invitation declined.");
     } catch (err) {
       console.error("Error declining split invitation:", err);
-      alert("Could not decline invitation. Please try again.");
+      toast.error("Could not decline invitation. Please try again.");
     } finally {
       setProcessingId(null);
     }
@@ -161,17 +160,32 @@ export default function PlayersNotifications() {
 
   return (
     <div className="relative">
-      {/* Heart notification button */}
+      {/* Notification bell button */}
       <button
         type="button"
         onClick={() => setIsOpen((previous) => !previous)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-xl transition hover:bg-gray-100"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink transition hover:bg-mist"
         aria-label="Notifications"
+        aria-expanded={isOpen}
       >
-        ❤️
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </svg>
 
         {totalNotifications > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-semibold text-white">
+          <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-lime px-1 text-[11px] font-bold text-ink">
             {totalNotifications}
           </span>
         )}
@@ -179,33 +193,40 @@ export default function PlayersNotifications() {
 
       {/* Notification dropdown */}
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-3 max-h-[550px] w-[350px] overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 shadow-xl sm:w-[400px]">
+        <div className="absolute right-0 z-50 mt-3 w-[22rem] max-w-[calc(100vw-2rem)] rounded-3xl border border-line bg-sand p-4 shadow-2xl">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-800">
-              Notifications
-            </h3>
+            <div>
+              <p className="eyebrow">Notifications</p>
+              <h3 className="mt-1 font-heading text-xl font-black uppercase tracking-tight text-ink">
+                What&apos;s new
+              </h3>
+            </div>
 
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-xl text-gray-500 hover:text-gray-800"
+              aria-label="Close notifications"
+              className="btn-ghost h-8 w-8 px-0 text-lg"
             >
               ×
             </button>
           </div>
 
+          <div className="max-h-[28rem] overflow-y-auto">
           {loading ? (
-            <p className="py-6 text-center text-sm text-gray-500">
-              Loading notifications...
-            </p>
+            <div className="space-y-3" aria-busy="true">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-24 animate-pulse rounded-2xl bg-mist" />
+              ))}
+            </div>
           ) : error ? (
-            <div className="py-4 text-center">
-              <p className="text-sm text-red-500">{error}</p>
+            <div className="rounded-2xl bg-danger-soft p-4 text-center">
+              <p className="text-sm text-danger">{error}</p>
 
               <button
                 type="button"
                 onClick={loadNotifications}
-                className="mt-2 text-sm font-medium text-blue-600 hover:underline"
+                className="btn-outline mt-3 px-4 py-1.5 text-xs"
               >
                 Try again
               </button>
@@ -215,51 +236,49 @@ export default function PlayersNotifications() {
               {/* SPLIT BOOKING INVITATIONS */}
               {splitInvitations.length > 0 && (
                 <div className="mb-5">
-                  <h4 className="mb-3 border-b border-gray-200 pb-2 text-sm font-semibold text-gray-700">
-                    Split Booking Invitations
+                  <h4 className="label">
+                    Split invitations
                   </h4>
 
                   <div className="space-y-3">
                     {splitInvitations.map((invitation) => (
                       <div
                         key={invitation.bookingId}
-                        className="rounded-lg border border-blue-100 bg-blue-50 p-3"
+                        className="rounded-2xl bg-mist/60 p-3"
                       >
-                        <p className="text-sm font-semibold text-gray-800">
-                          {invitation.creatorName} invited you to a split
-                          booking
+                        <p className="text-sm text-ink">
+                          <span className="font-semibold">{invitation.creatorName}</span>{" "}
+                          invited you to split a booking
                         </p>
 
-                        <div className="mt-2 space-y-1 text-sm text-gray-600">
-                          <p>
-                            <span className="font-medium">Venue:</span>{" "}
-                            {invitation.venueName}
-                          </p>
+                        <div className="mt-2 flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate font-heading text-base font-extrabold uppercase tracking-tight text-ink">
+                              {invitation.venueName}
+                            </p>
+                            <p className="mt-0.5 text-xs text-muted">
+                              {invitation.courtName}
+                            </p>
+                          </div>
 
-                          <p>
-                            <span className="font-medium">Court:</span>{" "}
-                            {invitation.courtName}
-                          </p>
-
-                          <p>
-                            <span className="font-medium">Date:</span>{" "}
-                            {invitation.bookingDate}
-                          </p>
-
-                          <p>
-                            <span className="font-medium">Time:</span>{" "}
-                            {invitation.startTime} - {invitation.endTime}
-                          </p>
-
-                          <p>
-                            <span className="font-medium">Location:</span>{" "}
-                            {invitation.address}, {invitation.city}
-                          </p>
-
-                          <p className="font-semibold text-gray-800">
-                            Your share: Rs. {invitation.amountPKR}
-                          </p>
+                          <div className="shrink-0 text-right">
+                            <p className="eyebrow">Your share</p>
+                            <p className="font-heading text-base font-black text-ink">
+                              Rs. {invitation.amountPKR}
+                            </p>
+                          </div>
                         </div>
+
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          <span className="chip">{invitation.bookingDate}</span>
+                          <span className="chip">
+                            {invitation.startTime} – {invitation.endTime}
+                          </span>
+                        </div>
+
+                        <p className="mt-2 line-clamp-1 text-xs text-muted">
+                          {invitation.address}, {invitation.city}
+                        </p>
 
                         <div className="mt-3 flex gap-2">
                           <button
@@ -270,7 +289,7 @@ export default function PlayersNotifications() {
                                 invitation.bookingId
                               )
                             }
-                            className="flex-1 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="btn-accent flex-1 px-3 py-1.5 text-xs"
                           >
                             {processingId === invitation.bookingId
                               ? "Please wait..."
@@ -285,7 +304,7 @@ export default function PlayersNotifications() {
                                 invitation.bookingId
                               )
                             }
-                            className="flex-1 rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="btn-ghost flex-1 px-3 py-1.5 text-xs"
                           >
                             Decline
                           </button>
@@ -299,8 +318,8 @@ export default function PlayersNotifications() {
               {/* FRIEND REQUESTS */}
               {friendRequests.length > 0 && (
                 <div>
-                  <h4 className="mb-3 border-b border-gray-200 pb-2 text-sm font-semibold text-gray-700">
-                    Friend Requests
+                  <h4 className="label">
+                    Friend requests
                   </h4>
 
                   <div className="space-y-3">
@@ -314,26 +333,26 @@ export default function PlayersNotifications() {
                       return (
                         <div
                           key={request.id}
-                          className="flex items-center gap-3 rounded-lg border border-gray-100 p-3"
+                          className="flex items-center gap-3 rounded-2xl bg-mist/60 p-3"
                         >
                           {profile?.profilePicture ? (
                             <img
                               src={profile.profilePicture}
                               alt={displayName}
-                              className="h-11 w-11 rounded-full object-cover"
+                              className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-lime"
                             />
                           ) : (
-                            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-200 text-lg font-semibold text-gray-600">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest font-heading text-base font-black text-white ring-2 ring-lime">
                               {displayName?.charAt(0)?.toUpperCase() || "U"}
                             </div>
                           )}
 
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-gray-800">
+                            <p className="truncate text-sm font-semibold text-ink">
                               {displayName}
                             </p>
 
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted">
                               {profile?.city || "Friend request"}
                             </p>
 
@@ -344,7 +363,7 @@ export default function PlayersNotifications() {
                                 onClick={() =>
                                   handleAcceptFriendRequest(request.id)
                                 }
-                                className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                                className="btn-accent px-3 py-1.5 text-xs"
                               >
                                 Accept
                               </button>
@@ -355,7 +374,7 @@ export default function PlayersNotifications() {
                                 onClick={() =>
                                   handleDeclineFriendRequest(request.id)
                                 }
-                                className="rounded-md bg-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+                                className="btn-ghost px-3 py-1.5 text-xs"
                               >
                                 Decline
                               </button>
@@ -371,12 +390,18 @@ export default function PlayersNotifications() {
               {/* NO NOTIFICATIONS */}
               {friendRequests.length === 0 &&
                 splitInvitations.length === 0 && (
-                  <p className="py-6 text-center text-sm text-gray-500">
-                    No new notifications.
-                  </p>
+                  <div className="rounded-2xl border border-dashed border-line p-6 text-center">
+                    <p className="font-heading text-base font-black uppercase tracking-tight text-ink">
+                      All caught up
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      No new notifications.
+                    </p>
+                  </div>
                 )}
             </>
           )}
+          </div>
         </div>
       )}
     </div>
