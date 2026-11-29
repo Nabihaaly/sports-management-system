@@ -1,31 +1,43 @@
+
 "use client"
+
 import { useState } from "react"
-import { updateRole } from '../../services/setRole';
-import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
-import { getHomeRoute } from "@/lib/redirectAfterAuth";
+import { updateRole } from "../../services/setRole"
+import toast from "react-hot-toast"
+import { useRouter } from "next/navigation"
+import { getHomeRoute } from "@/lib/redirectAfterAuth"
 
-
-const page = () => {
+const Page = () => {
   const [role, setrole] = useState("")
-  const router = useRouter();
+  const router = useRouter()
 
   const handleRole = async () => {
     if (!role) {
       toast.error("Please select a role")
-      return;
+      return
     }
 
     try {
-      const data = await updateRole(role);
-      setrole("");
+      const data = await updateRole(role)
 
-      const route = await getHomeRoute(data.role,true);
-      router.push(route);
+      console.log("Updated role:", data)
+
+      if (!data?.role) {
+        toast.error("Role was not returned by the server")
+        return
+      }
+
+      setrole("")
+
+      const route = await getHomeRoute(data.role, true)
+
+      console.log("Route returned:", route)
+
+      router.push(route)
     } catch (error) {
-      toast.error("Could not save role");
+      console.error("Role update/navigation error:", error)
+      toast.error("Could not save role")
     }
-
   }
 
   const optionClass = (value: string) =>
@@ -35,7 +47,7 @@ const page = () => {
       role === value
         ? "ring-4 ring-ink ring-offset-4 ring-offset-cream"
         : "hover:-translate-y-0.5"
-    }`;
+    }`
 
   return (
     <div className="page flex flex-col items-center pt-16">
@@ -56,6 +68,7 @@ const page = () => {
                 Selected
               </span>
             )}
+
             <div className="space-y-3">
               <p className="eyebrow text-ink/70">Player</p>
               <h2 className="font-heading text-4xl font-black uppercase tracking-tight leading-[0.95] sm:text-5xl">
@@ -63,8 +76,11 @@ const page = () => {
                 <br />
                 &amp; play
               </h2>
-              <p className="text-sm text-ink/80">Find and book courts near you.</p>
+              <p className="text-sm text-ink/80">
+                Find and book courts near you.
+              </p>
             </div>
+
             <button
               type="button"
               onClick={() => setrole("PLAYER")}
@@ -82,6 +98,7 @@ const page = () => {
                 Selected
               </span>
             )}
+
             <div className="space-y-3">
               <p className="eyebrow text-white/70">Venue Owner</p>
               <h2 className="font-heading text-4xl font-black uppercase tracking-tight leading-[0.95] sm:text-5xl">
@@ -89,8 +106,11 @@ const page = () => {
                 <br />
                 your venue
               </h2>
-              <p className="text-sm text-white/80">List your venue and manage bookings.</p>
+              <p className="text-sm text-white/80">
+                List your venue and manage bookings.
+              </p>
             </div>
+
             <button
               type="button"
               onClick={() => setrole("OWNER")}
@@ -103,7 +123,11 @@ const page = () => {
         </div>
 
         <div className="flex justify-center">
-          <button type="button" onClick={handleRole} className="btn-primary w-full sm:w-auto sm:min-w-[240px]">
+          <button
+            type="button"
+            onClick={handleRole}
+            className="btn-primary w-full sm:w-auto sm:min-w-[240px]"
+          >
             Continue
           </button>
         </div>
@@ -112,4 +136,4 @@ const page = () => {
   )
 }
 
-export default page
+export default Page

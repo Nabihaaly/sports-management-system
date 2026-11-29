@@ -31,6 +31,11 @@ model User {
 
   sentFriendRequests     Friend[] @relation("FriendRequestSender")
   receivedFriendRequests Friend[] @relation("FriendRequestReceiver")
+  tournamentCounterOffers TournamentCounterOffer[]
+  reviews                Review[]
+  liveStreams            LiveStream[]
+
+  tournamentBookings TournamentBooking[]
 
   @@unique([email])
   @@map("user")
@@ -115,6 +120,7 @@ model VenueApplicationDetails {
   businessRegistration String
   sizeOfVenue          String
   courtsPriceRange     String
+  contactPhone         String? // public contact number for the venue (optional)
 
   isActive Boolean @default(true)
 
@@ -122,7 +128,10 @@ model VenueApplicationDetails {
 
   venueOwner VenueOwnerPersonal @relation(fields: [venueOwnerId], references: [id])
 
-  courts Court[]
+  courts  Court[]
+  reviews Review[]
+
+  tournamentPackages TournamentPackage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -168,6 +177,7 @@ model Court {
   bookingDurationMinutes Int       @default(60)
   description            String?
   pricePerSlotPKR        Int
+  usualPricePKR          Int?      // optional "was" price; when higher than pricePerSlotPKR the court shows a discount
   openingTime            String
   closingTime            String
   operatingDays          String[]
@@ -178,6 +188,8 @@ model Court {
   venue          VenueApplicationDetails @relation(fields: [venueId], references: [id], onDelete: Cascade)
   availabilities CourtAvailability[]
   bookings       Booking[]
+
+  tournamentPackages TournamentPackageCourt[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -332,42 +344,176 @@ model MatchWithPlayers {
   @@map("matchwithplayers")
 }
 
-enum FriendRequestStatus {
+
+// ---------- Venue reviews (one per player per venue) ----------
+model Review {
+  id      String  @id @default(cuid())
+  venueId String
+  userId  String
+  rating  Int // 1..5
+  comment String?
+
+  venue VenueApplicationDetails @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  user  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([venueId, userId])
+  @@index([venueId])
+}
+
+// ---------- Go Live (SRS FR-12 / FR-13) ----------
+enum LiveStreamStatus {
+  LIVE
+  ENDED
+}
+
+enum LiveVisibility {
+  FRIENDS // only the host's accepted friends
+  PUBLIC  // every logged-in player
+}
+
+model LiveStream {
+  id         String           @id @default(cuid())
+  hostUserId String
+  title      String
+  visibility LiveVisibility   @default(FRIENDS)
+  roomName   String           @unique // LiveKit room, one per stream
+  status     LiveStreamStatus @default(LIVE)
+
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  host User @relation(fields: [hostUserId], references: [id], onDelete: Cascade)
+
+  @@index([status, startedAt])
+  @@index([hostUserId, status])
+}
+
+// ---------- Tournament packages (Amna) ----------
+enum TournamentPackageStatus {
+  AVAILABLE
+  BOOKED
+  CANCELLED
+}
+
+enum TournamentBookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model TournamentPackage {
+  id          String  @id @default(cuid())
+  venueId     String
+  title       String
+  description String?
+  rules       String
+
+  // Tournament schedule
+  tournamentDate DateTime @db.Date
+  startTime      String
+  endTime        String
+
+  // Number of courts included
+  courtCount Int
+
+  // Total tournament package price
+  pricePKR Int
+
+  // Included facilities
+  refereeIncluded   Boolean @default(false)
+  drinksIncluded    Boolean @default(false)
+  equipmentIncluded Boolean @default(false)
+
+  // Package availability
+  status TournamentPackageStatus @default(AVAILABLE)
+
+  venue VenueApplicationDetails @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  // Selected courts
+  courts TournamentPackageCourt[]
+  counterOffers TournamentCounterOffer[]
+
+  // Tournament bookings
+  bookings TournamentBooking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([venueId])
+  @@index([tournamentDate, status])
+  @@index([status])
+}
+
+model TournamentPackageCourt {
+  id                  String @id @default(cuid())
+  tournamentPackageId String
+  courtId             String
+
+  tournamentPackage TournamentPackage @relation(fields: [tournamentPackageId], references: [id], onDelete: Cascade)
+
+  court Court @relation(fields: [courtId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([tournamentPackageId, courtId])
+  @@index([courtId])
+}
+
+model TournamentBooking {
+  id                  String @id @default(cuid())
+  tournamentPackageId String
+  userId              String
+
+  status TournamentBookingStatus @default(PENDING)
+
+  // Price snapshot at booking time
+  totalPricePKR Int
+
+  bookedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tournamentPackage TournamentPackage @relation(fields: [tournamentPackageId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tournamentPackageId, status])
+  @@index([userId])
+}
+
+enum TournamentCounterOfferStatus {
   PENDING
   ACCEPTED
+  REJECTED
 }
 
-model Friend {
-  id String @id @default(cuid())
+model TournamentCounterOffer {
+  id                  String   @id @default(cuid())
+  tournamentPackageId String
+  playerId            String
 
-  senderId   String
-  receiverId String
+  // Player's proposed changes
+  proposedPricePKR Int
+  proposedStartTime String
+  proposedEndTime   String
 
-  status FriendRequestStatus @default(PENDING)
+  message String?
+
+  status TournamentCounterOfferStatus @default(PENDING)
+
+  respondedAt DateTime?
+
+  tournamentPackage TournamentPackage @relation(fields: [tournamentPackageId],references: [id], onDelete: Cascade )
+
+  player User @relation(fields: [playerId], references: [id],onDelete: Cascade )
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  sender   User @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver User @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
-
-  @@unique([senderId, receiverId])
-  @@index([receiverId, status])
-  @@index([senderId, status])
-}
-
-model MatchWithPlayers {
-  id             String   @id @default(cuid())
-  userId         String
-  preferredSport String
-  availableFrom  DateTime
-  availableUntil DateTime
-  budget       Int
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([userId])
-  @@index([availableFrom, availableUntil])
-  @@map("matchwithplayers")
+  @@index([tournamentPackageId, status])
+  @@index([playerId])
 }
