@@ -13,26 +13,37 @@ const Signup = () => {
     const { setshowsignin, setshowsignup } = useSports();
 
 
-    const handlesignup = async () => {
-   try {
-      const response = await authClient.signUp.email({
-        email,
-        password,
-        name
-      });
-      if (response.data) {
-        toast.success(`Signup successful! Welcome ${response.data.user.name}`);
-        setemail("");
-        setpassword("");
-        setname("");
-        router.push("/access");
-      } else {
-        toast.error("Signup failed");
-      }
-    } catch (error) {
-      toast.error("Something went wrong");
+ const handlesignup = async () => {
+  try {
+    const response = await authClient.signUp.email({
+      email,
+      password,
+      name
+    });
+
+    console.log("Signup response:", response);
+
+    if (response.error) {
+      toast.error(response.error.message || "Signup failed");
+      return;
     }
+
+    if (response.data) {
+      toast.success(`Signup successful! Welcome ${response.data.user.name}`);
+
+      setemail("");
+      setpassword("");
+      setname("");
+
+      router.push("/access");
+    } else {
+      toast.error("Signup failed");
+    }
+  } catch (error) {
+    console.error("Signup error:", error);
+    toast.error("Something went wrong");
   }
+};
 
   return (
     <div className="modal-backdrop" onClick={() => setshowsignup(false)}>

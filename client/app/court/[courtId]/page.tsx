@@ -76,6 +76,19 @@ const Calendar = ({
   const year = view.getFullYear();
   const month = view.getMonth();
 
+  const currentYear = today.getFullYear();
+
+const years = Array.from(
+  { length: 5 },
+  (_, i) => currentYear + i
+);
+
+const isFirstMonthOfYear =
+  year === currentYear && month === 0;
+
+const isLastMonthOfYear =
+  year === years[years.length - 1] && month === 11;
+
   const blanks = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
@@ -695,31 +708,47 @@ const Page = () => {
               )}
 
               <div className="grid grid-cols-2 gap-2">
-                {slots.map((slot) => (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    disabled={
-                      slot.status !== "AVAILABLE" ||
-                      loadingSlots
-                    }
-                    onClick={() => setSelected(slot)}
-                    aria-pressed={selected?.id === slot.id}
-                    className={`rounded-2xl border px-3 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed ${
-                      slot.status === "BOOKED"
-                        ? "border-mist bg-mist text-muted line-through"
-                        : selected?.id === slot.id
-                        ? "border-lime bg-lime text-ink"
-                        : "border-line bg-white text-ink hover:border-ink"
-                    }`}
-                  >
-                    {slot.startTime} - {slot.endTime}
-                    {slot.status === "BOOKED" && (
-                      <span className="sr-only"> (Booked)</span>
-                    )}
-                  </button>
-                ))}
-              </div>
+  {slots.map((slot) => {
+    const isTournament = slot.status === "TOURNAMENT";
+    const isBooked = slot.status === "BOOKED";
+    const isUnavailable = slot.status !== "AVAILABLE";
+
+    return (
+      <button
+        key={slot.id}
+        type="button"
+        disabled={isUnavailable || loadingSlots}
+        onClick={() => setSelected(slot)}
+        aria-pressed={selected?.id === slot.id}
+        className={`rounded-2xl border px-3 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed ${
+          isTournament
+            ? "border-orange-200 bg-orange-50 text-orange-700 opacity-80"
+            : isBooked
+            ? "border-mist bg-mist text-muted line-through"
+            : selected?.id === slot.id
+            ? "border-lime bg-lime text-ink"
+            : "border-line bg-white text-ink hover:border-ink"
+        }`}
+      >
+        <span className="block">
+          {slot.startTime} - {slot.endTime}
+        </span>
+
+        {isTournament && (
+          <span className="mt-1 block text-xs font-bold">
+            Tournament Reserved
+          </span>
+        )}
+
+        {isBooked && (
+          <span className="mt-1 block text-xs">
+            Booked
+          </span>
+        )}
+      </button>
+    );
+  })}
+</div>
 
               {selected && (
                 <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-mist/60 px-4 py-3">

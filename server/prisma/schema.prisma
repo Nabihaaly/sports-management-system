@@ -31,6 +31,7 @@ model User {
 
   sentFriendRequests     Friend[] @relation("FriendRequestSender")
   receivedFriendRequests Friend[] @relation("FriendRequestReceiver")
+  tournamentCounterOffers TournamentCounterOffer[]
   reviews                Review[]
   liveStreams            LiveStream[]
 
@@ -433,6 +434,7 @@ model TournamentPackage {
 
   // Selected courts
   courts TournamentPackageCourt[]
+  counterOffers TournamentCounterOffer[]
 
   // Tournament bookings
   bookings TournamentBooking[]
@@ -481,4 +483,37 @@ model TournamentBooking {
 
   @@index([tournamentPackageId, status])
   @@index([userId])
+}
+
+enum TournamentCounterOfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model TournamentCounterOffer {
+  id                  String   @id @default(cuid())
+  tournamentPackageId String
+  playerId            String
+
+  // Player's proposed changes
+  proposedPricePKR Int
+  proposedStartTime String
+  proposedEndTime   String
+
+  message String?
+
+  status TournamentCounterOfferStatus @default(PENDING)
+
+  respondedAt DateTime?
+
+  tournamentPackage TournamentPackage @relation(fields: [tournamentPackageId],references: [id], onDelete: Cascade )
+
+  player User @relation(fields: [playerId], references: [id],onDelete: Cascade )
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tournamentPackageId, status])
+  @@index([playerId])
 }

@@ -1,3 +1,4 @@
+
 "use client"
 import { useEffect, useState } from "react"
 import { updateRole } from '../../services/setRole';
@@ -7,8 +8,7 @@ import { getHomeRoute } from "@/lib/redirectAfterAuth";
 import { authClient } from "@/lib/auth-client";
 import { useSports } from "@/Context/SportsContext";
 
-
-const page = () => {
+const Page = () => {
   const [role, setrole] = useState("")
   const [saving, setSaving] = useState(false);
   // Role save ho gaya, ab session ke refresh hone ka intezaar (RequireRole stale role na dekhe)
@@ -19,7 +19,7 @@ const page = () => {
   const handleRole = async () => {
     if (!role) {
       toast.error("Please select a role")
-      return;
+      return
     }
 
     try {
@@ -59,7 +59,7 @@ const page = () => {
       role === value
         ? "ring-4 ring-ink ring-offset-4 ring-offset-cream"
         : "hover:-translate-y-0.5"
-    }`;
+    }`
 
   return (
     <div className="page flex flex-col items-center pt-16">
@@ -80,6 +80,7 @@ const page = () => {
                 Selected
               </span>
             )}
+
             <div className="space-y-3">
               <p className="eyebrow text-ink/70">Player</p>
               <h2 className="font-heading text-4xl font-black uppercase tracking-tight leading-[0.95] sm:text-5xl">
@@ -87,8 +88,11 @@ const page = () => {
                 <br />
                 &amp; play
               </h2>
-              <p className="text-sm text-ink/80">Find and book courts near you.</p>
+              <p className="text-sm text-ink/80">
+                Find and book courts near you.
+              </p>
             </div>
+
             <button
               type="button"
               onClick={() => setrole("PLAYER")}
@@ -106,6 +110,7 @@ const page = () => {
                 Selected
               </span>
             )}
+
             <div className="space-y-3">
               <p className="eyebrow text-white/70">Venue Owner</p>
               <h2 className="font-heading text-4xl font-black uppercase tracking-tight leading-[0.95] sm:text-5xl">
@@ -113,8 +118,11 @@ const page = () => {
                 <br />
                 your venue
               </h2>
-              <p className="text-sm text-white/80">List your venue and manage bookings.</p>
+              <p className="text-sm text-white/80">
+                List your venue and manage bookings.
+              </p>
             </div>
+
             <button
               type="button"
               onClick={() => setrole("OWNER")}
@@ -141,4 +149,4 @@ const page = () => {
   )
 }
 
-export default page
+export default Page
