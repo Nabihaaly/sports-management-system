@@ -19,7 +19,7 @@ const LINKS = {
   PLAYER: [
     { label: "Play", href: "/dashboard" },
     { label: "Tournaments", href: "/dashboard#tournaments" },
-    { label: "Go Live", href: "/dashboard#live" },
+    { label: "Go Live", href: "/live" },
     { label: "My Profile", href: "/Profile" },
   ],
   OWNER: [

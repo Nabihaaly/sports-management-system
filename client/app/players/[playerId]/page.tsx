@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { getStreamByProfile, liveSince, LiveStream } from "@/services/live";
 
 const Page = () => {
   const params = useParams();
@@ -25,6 +26,15 @@ const Page = () => {
   const [requestSent, setRequestSent] = useState(false);
   const [friendError, setFriendError] = useState("");
   const [friendMessage, setFriendMessage] = useState("");
+  // FR-13: show "watch live" on a friend's profile while they are streaming
+  const [liveStream, setLiveStream] = useState<LiveStream | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    getStreamByProfile(id)
+      .then((r) => setLiveStream(r.stream))
+      .catch(() => setLiveStream(null));
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -90,6 +100,26 @@ const Page = () => {
 
         {!loading && !error && profile && (
           <div className="space-y-5">
+
+            {liveStream && (
+              <Link
+                href={`/live/${liveStream.id}`}
+                className="flex flex-wrap items-center gap-3 rounded-3xl bg-forest p-4 text-white transition hover:bg-forest-deep sm:px-6"
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-pill bg-danger px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-heading text-lg font-black uppercase leading-tight">
+                    {liveStream.title}
+                  </span>
+                  <span className="block text-xs text-white/70">
+                    {profile.displayName} is live · {liveSince(liveStream.startedAt)}
+                  </span>
+                </span>
+                <span className="btn-accent px-4 py-2 text-xs">Watch live</span>
+              </Link>
+            )}
 
             {/* Profile Header */}
             <div className="card p-6 sm:p-8">

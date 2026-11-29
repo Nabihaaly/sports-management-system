@@ -21,6 +21,7 @@ import { MatchwithPlayersModule } from './matchwith-players/matchwith-players.mo
 import { StorageService } from './storage/storage.service';
 import { StorageModule } from './storage/storage.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { LiveModule } from './live/live.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { ReviewsModule } from './reviews/reviews.module';
     MatchwithPlayersModule,
     StorageModule,
     ReviewsModule,
+    LiveModule,
   ],
   controllers: [AppController, AuthController, FriendController, MatchwithPlayersController],
   providers: [AppService, AuthapiService, FriendService],

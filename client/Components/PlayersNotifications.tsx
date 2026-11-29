@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import toast from "react-hot-toast";
 
 import {
@@ -16,6 +17,8 @@ import {
   acceptSplitInvitation,
   declineSplitInvitation,
 } from "../services/playerDashboard";
+
+import { getWatchableStreams, hostName, liveSince, LiveStream } from "../services/live";
 
 type SplitInvitation = {
   bookingId: string;
@@ -44,6 +47,10 @@ export default function PlayersNotifications() {
     SplitInvitation[]
   >([]);
 
+  // Friends who are live right now (FR-12: friends get told when a player goes live)
+  const [liveFriends, setLiveFriends] = useState<LiveStream[]>([]);
+  const seenLive = useRef<Set<string> | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -71,6 +78,33 @@ export default function PlayersNotifications() {
       setLoading(false);
     }
   };
+
+  // Check every 30 seconds if a friend went live. A new stream shows a toast once.
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const streams = (await getWatchableStreams()).filter((s) => s.isFriend);
+        if (cancelled) return;
+        const first = seenLive.current === null;
+        const seen = seenLive.current ?? new Set<string>();
+        for (const s of streams) {
+          if (!seen.has(s.id) && !first) toast(`${hostName(s)} is live now`, { icon: "🔴" });
+          seen.add(s.id);
+        }
+        seenLive.current = seen;
+        setLiveFriends(streams);
+      } catch {
+        /* live is optional here — keep the bell working */
+      }
+    };
+    check();
+    const timer = setInterval(check, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
 
   // Load notifications whenever the dropdown is opened.
   useEffect(() => {
@@ -156,7 +190,7 @@ export default function PlayersNotifications() {
   };
 
   const totalNotifications =
-    friendRequests.length + splitInvitations.length;
+    friendRequests.length + splitInvitations.length + liveFriends.length;
 
   return (
     <div className="relative">
@@ -233,6 +267,35 @@ export default function PlayersNotifications() {
             </div>
           ) : (
             <>
+              {/* FRIENDS WHO ARE LIVE */}
+              {liveFriends.length > 0 && (
+                <div className="mb-5">
+                  <h4 className="label">Live now</h4>
+
+                  <div className="space-y-2">
+                    {liveFriends.map((s) => (
+                      <Link
+                        key={s.id}
+                        href={`/live/${s.id}`}
+                        onClick={() => setIsOpen(false)}
+                        className="flex items-center gap-3 rounded-2xl bg-forest p-3 text-white transition hover:bg-forest-deep"
+                      >
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-pill bg-danger px-2 py-1 text-[10px] font-bold uppercase tracking-wider">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold">{hostName(s)}</span>
+                          <span className="block truncate text-xs text-white/70">
+                            {s.title} · {liveSince(s.startedAt)}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-xs font-semibold text-lime">Watch</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* SPLIT BOOKING INVITATIONS */}
               {splitInvitations.length > 0 && (
                 <div className="mb-5">
@@ -389,7 +452,8 @@ export default function PlayersNotifications() {
 
               {/* NO NOTIFICATIONS */}
               {friendRequests.length === 0 &&
-                splitInvitations.length === 0 && (
+                splitInvitations.length === 0 &&
+                liveFriends.length === 0 && (
                   <div className="rounded-2xl border border-dashed border-line p-6 text-center">
                     <p className="font-heading text-base font-black uppercase tracking-tight text-ink">
                       All caught up
