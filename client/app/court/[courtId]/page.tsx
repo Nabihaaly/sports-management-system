@@ -1,6 +1,7 @@
 "use client";
 
-import RequireRole from "@/Components/RequireRole";
+import { useSports } from "@/Context/SportsContext";
+import Court3DViewer from "@/Components/Court3DViewer";
 import {
   getCourt,
   getSlots,
@@ -221,6 +222,24 @@ const Page = () => {
   const { courtId } = useParams<{ courtId: string }>();
   const router = useRouter();
 
+  // Public page: sab dekh sakte hain; booking sirf logged-in player kar sakta hai.
+  const { isLoggedIn, session, setshowsignin } = useSports();
+  const isPlayer = isLoggedIn && session?.user.role === "PLAYER";
+
+  // Booking se pehle check. false → user ko bata diya, aage mat barho.
+  const canBook = () => {
+    if (!isLoggedIn) {
+      toast("Log in first to book this court");
+      setshowsignin(true);
+      return false;
+    }
+    if (!isPlayer) {
+      toast.error("Only player accounts can book courts");
+      return false;
+    }
+    return true;
+  };
+
   const [court, setCourt] = useState<any>(null);
   const [loadingCourt, setLoadingCourt] = useState(true);
 
@@ -310,7 +329,7 @@ const Page = () => {
 
   // Load accepted friends when the player selects split payment.
   useEffect(() => {
-    if (bookingType !== "SPLIT") return;
+    if (bookingType !== "SPLIT" || !isPlayer) return;
 
     let isMounted = true;
 
@@ -350,6 +369,8 @@ const Page = () => {
 
   // Create either a normal booking or a split booking.
   const handleBook = async () => {
+    if (!canBook()) return;
+
     if (!selected) {
       setError("Please select a time slot first");
       return;
@@ -410,7 +431,6 @@ const Page = () => {
       : 0;
 
   return (
-    <RequireRole role="PLAYER">
       <div className="page-narrow">
 
         {loadingCourt && (
@@ -524,6 +544,21 @@ const Page = () => {
               </div>
             </div>
 
+            {/* ---------- 3D view (owner ne scan upload kiya ho to) ---------- */}
+
+            {court.model3dUrl && (
+              <>
+                <p className="eyebrow mt-10">Preview</p>
+                <h2 className="section-title mt-1">Walk the court in 3D</h2>
+                <div className="mt-3">
+                  <Court3DViewer
+                    src={court.model3dUrl}
+                    alt={`3D view of ${court.courtName}`}
+                  />
+                </div>
+              </>
+            )}
+
             {/* ---------- Operating days ---------- */}
 
             <p className="eyebrow mt-10">Schedule</p>
@@ -568,7 +603,7 @@ const Page = () => {
                 disabled={availableWeekdays.length === 0}
                 className="btn-accent shrink-0"
               >
-                Book this court →
+                {isPlayer ? "Book this court →" : "Check free slots →"}
               </button>
             </div>
 
@@ -697,7 +732,7 @@ const Page = () => {
                 </div>
               )}
 
-              {selected && (
+              {selected && isPlayer && (
                 <>
                   <h3 className="eyebrow mb-3 mt-8">
                     3. Choose payment type
@@ -736,7 +771,7 @@ const Page = () => {
                 </>
               )}
 
-              {bookingType === "SPLIT" && selected && (
+              {bookingType === "SPLIT" && selected && isPlayer && (
                 <>
                   <h3 className="eyebrow mb-1 mt-8">
                     4. Invite your friends
@@ -860,6 +895,29 @@ const Page = () => {
                 </p>
               )}
 
+              {!isPlayer && (
+                <div className="mt-6 rounded-2xl bg-mist/60 p-4">
+                  <p className="text-sm text-ink">
+                    {isLoggedIn
+                      ? "Only player accounts can book courts."
+                      : "You can check free slots here. Log in to book one."}
+                  </p>
+                  {!isLoggedIn && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPanelOpen(false);
+                        canBook();
+                      }}
+                      className="btn-primary mt-3 w-full"
+                    >
+                      Log in to book
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {isPlayer && (
               <button
                 type="button"
                 disabled={
@@ -882,11 +940,11 @@ const Page = () => {
                   ? "Send split invitations"
                   : "Book this slot"}
               </button>
+              )}
             </div>
           </div>
         )}
       </div>
-    </RequireRole>
   );
 };
 

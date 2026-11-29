@@ -63,6 +63,13 @@ export class CreateCourtDto {
   @Min(0)
   pricePerSlotPKR!: number;
 
+  // Optional "usual" price. If set, it must be higher than pricePerSlotPKR;
+  // the difference is shown to players as a discount. Booking still charges pricePerSlotPKR.
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  usualPricePKR?: number | null;
+
   @Matches(TIME_REGEX, { message: 'openingTime must be HH:mm' })
   openingTime!: string;
 

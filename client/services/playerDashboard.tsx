@@ -41,17 +41,19 @@ export function getVenues() {
   return request("/player/venues");
 }
 
+// Venue / court / slots are readable without login (public routes).
+// Booking calls below still need a logged-in player.
 export function getVenue(venueId: string) {
-  return request(`/player/venues/${venueId}`);
+  return request(`/player/public-venues/${venueId}`);
 }
 
 export function getCourt(courtId: string) {
-  return request(`/player/courts/${courtId}`);
+  return request(`/player/public-courts/${courtId}`);
 }
 
 export function getSlots(courtId: string, date: string) {
   return request(
-    `/player/courts/${courtId}/slots?date=${encodeURIComponent(date)}`
+    `/player/public-courts/${courtId}/slots?date=${encodeURIComponent(date)}`
   );
 }
 

@@ -15,41 +15,58 @@ export class VenueApplicationService {
   constructor(private prisma: PrismaService,
     private storage: StorageService) {}
 
-  // Owner ki pehli application: owner ki personal details + pehla venue, ek saath.
-  // Venue PENDING status se banta hai (schema default); admin baad mein review karta hai.
+  // Pehli application: owner personal details + pehla venue (ek transaction mein).
+  // Baad ki applications: owner profile already hai → sirf venue banta hai, personal details
+  // dobara nahi maangte (frontend bhi section chhupa deta hai).
   async createApplication(userId: string, dto: CreateApplicationDto) {
     const { venueOwner, venueDetails } = dto;
 
-    try {
-      // NOTE: do alag create hain, transaction nahi — agar venue create fail ho
-      // to owner row ban chuki hogi. Behtar: $transaction (jaise setVenueActive mein).
-      const owner = await this.prisma.venueOwnerPersonal.create({
-        data: {
-          userId,
-          fullName: venueOwner.fullName,
-          cnic: venueOwner.cnic,
-          phoneNumber: venueOwner.phoneNumber,
-        },
-      });
+    const venueData = {
+      venueName: venueDetails.venueName,
+      description: venueDetails.description,
+      address: venueDetails.address,
+      city: venueDetails.city,
+      images: venueDetails.images ?? [],
+      businessRegistration: venueDetails.businessRegistration ?? '',
+      sizeOfVenue: venueDetails.sizeOfVenue,
+      courtsPriceRange: venueDetails.courtsPriceRange,
+      contactPhone: venueDetails.contactPhone?.trim() || null,
+    };
 
+    const existingOwner = await this.prisma.venueOwnerPersonal.findUnique({
+      where: { userId },
+    });
+
+    if (existingOwner) {
       const venue = await this.prisma.venueApplicationDetails.create({
-        data: {
-          venueOwnerId: owner.id,
-          venueName: venueDetails.venueName,
-          description: venueDetails.description,
-          address: venueDetails.address,
-          city: venueDetails.city,
-          images: venueDetails.images ?? [],
-          businessRegistration: venueDetails.businessRegistration ?? '',
-          sizeOfVenue: venueDetails.sizeOfVenue,
-          courtsPriceRange: venueDetails.courtsPriceRange,
-        },
+        data: { ...venueData, venueOwnerId: existingOwner.id },
       });
+      return { owner: existingOwner, venue };
+    }
 
-      return { owner, venue };
+    if (!venueOwner) {
+      throw new BadRequestException(
+        'Owner details (fullName, cnic, phoneNumber) are required for your first application',
+      );
+    }
+
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const owner = await tx.venueOwnerPersonal.create({
+          data: {
+            userId,
+            fullName: venueOwner.fullName,
+            cnic: venueOwner.cnic,
+            phoneNumber: venueOwner.phoneNumber,
+          },
+        });
+        const venue = await tx.venueApplicationDetails.create({
+          data: { ...venueData, venueOwnerId: owner.id },
+        });
+        return { owner, venue };
+      });
     } catch (error) {
-      // P2002 = Prisma unique constraint violation.
-      // Yahan do unique fields hain: userId (ek user = ek owner profile) aur cnic.
+      // P2002 = unique constraint (cnic kisi aur owner ka hai)
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
@@ -83,8 +100,9 @@ export class VenueApplicationService {
       },
     });
 
+    // hasOwnerProfile → frontend ko pata chalta hai personal details dobara maangni hain ya nahi
     if (!owner || owner.venues.length === 0) {
-      return { status: null };
+      return { status: null, hasOwnerProfile: !!owner };
     }
 
     const anyApproved = owner.venues.some(
@@ -93,6 +111,7 @@ export class VenueApplicationService {
 
     return {
       status: anyApproved ? ApplicationStatus.APPROVED : owner.venues[0].status,
+      hasOwnerProfile: true,
     };
   }
 
@@ -167,5 +186,20 @@ export class VenueApplicationService {
       if (p) await this.storage.remove(IMAGE_BUCKET, p);
     }
     return updated;
+  }
+
+  // Owner sets / clears the public contact number of one of their venues
+  async setContactPhone(userId: string, venueId: string, contactPhone?: string | null) {
+    const venue = await this.prisma.venueApplicationDetails.findFirst({
+      where: { id: venueId, venueOwner: { userId } },
+      select: { id: true },
+    });
+    if (!venue) throw new NotFoundException('Venue not found');
+
+    return this.prisma.venueApplicationDetails.update({
+      where: { id: venue.id },
+      data: { contactPhone: contactPhone?.trim() || null },
+      select: { id: true, contactPhone: true },
+    });
   }
 }

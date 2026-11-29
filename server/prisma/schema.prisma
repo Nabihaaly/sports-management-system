@@ -31,6 +31,7 @@ model User {
 
   sentFriendRequests     Friend[] @relation("FriendRequestSender")
   receivedFriendRequests Friend[] @relation("FriendRequestReceiver")
+  reviews                Review[]
 
   @@unique([email])
   @@map("user")
@@ -115,6 +116,7 @@ model VenueApplicationDetails {
   businessRegistration String
   sizeOfVenue          String
   courtsPriceRange     String
+  contactPhone         String? // public contact number for the venue (optional)
 
   isActive Boolean @default(true)
 
@@ -122,7 +124,8 @@ model VenueApplicationDetails {
 
   venueOwner VenueOwnerPersonal @relation(fields: [venueOwnerId], references: [id])
 
-  courts Court[]
+  courts  Court[]
+  reviews Review[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -168,6 +171,7 @@ model Court {
   bookingDurationMinutes Int       @default(60)
   description            String?
   pricePerSlotPKR        Int
+  usualPricePKR          Int?      // optional "was" price; when higher than pricePerSlotPKR the court shows a discount
   openingTime            String
   closingTime            String
   operatingDays          String[]
@@ -332,42 +336,21 @@ model MatchWithPlayers {
   @@map("matchwithplayers")
 }
 
-enum FriendRequestStatus {
-  PENDING
-  ACCEPTED
-}
 
-model Friend {
-  id String @id @default(cuid())
+// ---------- Venue reviews (one per player per venue) ----------
+model Review {
+  id      String  @id @default(cuid())
+  venueId String
+  userId  String
+  rating  Int // 1..5
+  comment String?
 
-  senderId   String
-  receiverId String
-
-  status FriendRequestStatus @default(PENDING)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  sender   User @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver User @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
-
-  @@unique([senderId, receiverId])
-  @@index([receiverId, status])
-  @@index([senderId, status])
-}
-
-model MatchWithPlayers {
-  id             String   @id @default(cuid())
-  userId         String
-  preferredSport String
-  availableFrom  DateTime
-  availableUntil DateTime
-  budget       Int
+  venue VenueApplicationDetails @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  user  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([userId])
-  @@index([availableFrom, availableUntil])
-  @@map("matchwithplayers")
+  @@unique([venueId, userId])
+  @@index([venueId])
 }

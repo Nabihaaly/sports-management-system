@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createApplication,uploadVenueImages } from '../../services/venueApplication';
+import { createApplication, getApplicationStatus, uploadVenueImages } from '../../services/venueApplication';
 import RequireRole from '@/Components/RequireRole';
 
 import ImagePicker from "@/Components/ImagePicker";
@@ -23,10 +23,19 @@ const Page = () => {
     businessRegistration: "",
     sizeOfVenue: "",
     courtsPriceRange: "",
+    contactPhone: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  // null = pata nahi abhi; true = owner details pehle se saved → personal section skip
+  const [hasOwnerProfile, setHasOwnerProfile] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    getApplicationStatus()
+      .then((s) => setHasOwnerProfile(!!s.hasOwnerProfile))
+      .catch(() => setHasOwnerProfile(false));
+  }, []);
 
   const handleOwnerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setVenueOwner({ ...venueOwner, [e.target.name]: e.target.value });
@@ -44,7 +53,7 @@ const Page = () => {
     setError("");
     setSuccess(false);
     try {
-      await createApplication(venueOwner, venueDetails);
+      await createApplication(hasOwnerProfile ? null : venueOwner, venueDetails);
       setSuccess(true);
       router.push('/applicationStatus');
     } catch (err) {
@@ -61,15 +70,18 @@ const Page = () => {
     <div className="page">
       <div className="mb-10 max-w-2xl space-y-3">
         <p className="eyebrow">Venue application</p>
-        <h1 className="page-title">List your venue.</h1>
+        <h1 className="page-title">{hasOwnerProfile ? "Add another venue." : "List your venue."}</h1>
         <p className="text-muted">
-          A quick form — we&apos;ll verify your details and get you live.
+          {hasOwnerProfile
+            ? "Your owner details are already on file — just tell us about the new venue."
+            : "A quick form — we’ll verify your details and get you live."}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {/* Personal */}
+          {/* Personal — sirf pehli application mein */}
+          {hasOwnerProfile !== true && (
           <section className="card space-y-5">
             <div>
               <p className="eyebrow">01 — Personal</p>
@@ -121,11 +133,12 @@ const Page = () => {
               </div>
             </div>
           </section>
+          )}
 
           {/* Photos */}
-          <section className="card space-y-5">
+          <section className={`card space-y-5 ${hasOwnerProfile ? "md:col-span-2" : ""}`}>
             <div>
-              <p className="eyebrow">02 — Photos</p>
+              <p className="eyebrow">{hasOwnerProfile ? "01" : "02"} — Photos</p>
               <h2 className="section-title">Venue photos</h2>
               <p className="mt-1 text-sm text-muted">
                 Show players the space. First photo becomes the cover.
@@ -141,7 +154,7 @@ const Page = () => {
           {/* Venue */}
           <section className="card space-y-5 md:col-span-2">
             <div>
-              <p className="eyebrow">03 — Venue</p>
+              <p className="eyebrow">{hasOwnerProfile ? "02" : "03"} — Venue</p>
               <h2 className="section-title">Venue details</h2>
               <p className="mt-1 text-sm text-muted">What players will see when they book.</p>
             </div>
@@ -227,6 +240,23 @@ const Page = () => {
                   placeholder="e.g. Rs. 1,500 - Rs. 3,000 per hour"
                   className="input"
                 />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="contactPhone" className="label">Venue contact number (optional)</label>
+                <input
+                  id="contactPhone"
+                  type="tel"
+                  name="contactPhone"
+                  value={venueDetails.contactPhone}
+                  onChange={handleVenueChange}
+                  placeholder="+92 300 1234567"
+                  aria-describedby="contactPhone-hint"
+                  className="input"
+                />
+                <p id="contactPhone-hint" className="mt-1.5 text-xs text-muted">
+                  Shown to players on your venue page so they can call you.
+                </p>
               </div>
             </div>
           </section>

@@ -1,14 +1,20 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { updateRole } from '../../services/setRole';
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { getHomeRoute } from "@/lib/redirectAfterAuth";
+import { authClient } from "@/lib/auth-client";
+import { useSports } from "@/Context/SportsContext";
 
 
 const page = () => {
   const [role, setrole] = useState("")
+  const [saving, setSaving] = useState(false);
+  // Role save ho gaya, ab session ke refresh hone ka intezaar (RequireRole stale role na dekhe)
+  const [pendingRole, setPendingRole] = useState<string | null>(null);
   const router = useRouter();
+  const { session } = useSports();
 
   const handleRole = async () => {
     if (!role) {
@@ -17,16 +23,34 @@ const page = () => {
     }
 
     try {
+      setSaving(true);
       const data = await updateRole(role);
-      setrole("");
+      if (!data?.role) throw new Error(data?.message || "Role not saved");
 
-      const route = await getHomeRoute(data.role,true);
-      router.push(route);
+      // Better Auth ka client session cache abhi purana role rakhta hai → dobara fetch karwao
+      authClient.$store.notify("$sessionSignal");
+      setPendingRole(data.role);
     } catch (error) {
-      toast.error("Could not save role");
+      setSaving(false);
+      toast.error(error instanceof Error ? error.message : "Could not save role");
     }
-
   }
+
+  // Jab session mein naya role aa jaye (ya 3s guzar jayein) tab hi home pe bhejo
+  useEffect(() => {
+    if (!pendingRole) return;
+    let cancelled = false;
+    const go = async () => {
+      const route = await getHomeRoute(pendingRole, true);
+      if (!cancelled) router.replace(route);
+    };
+    if (session?.user?.role === pendingRole) {
+      go();
+      return () => { cancelled = true; };
+    }
+    const t = setTimeout(go, 3000); // fallback
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [pendingRole, session?.user?.role, router]);
 
   const optionClass = (value: string) =>
     `relative flex min-h-[280px] flex-col justify-between gap-6 transition sm:min-h-[340px] ${
@@ -103,8 +127,13 @@ const page = () => {
         </div>
 
         <div className="flex justify-center">
-          <button type="button" onClick={handleRole} className="btn-primary w-full sm:w-auto sm:min-w-[240px]">
-            Continue
+          <button
+            type="button"
+            onClick={handleRole}
+            disabled={saving}
+            className="btn-primary w-full sm:w-auto sm:min-w-[240px]"
+          >
+            {saving ? "Setting up…" : "Continue"}
           </button>
         </div>
       </div>

@@ -79,6 +79,7 @@ export class CourtService {
         bookingDurationMinutes: dto.bookingDurationMinutes ?? 60,
         description: dto.description,
         pricePerSlotPKR: dto.pricePerSlotPKR,
+        usualPricePKR: dto.usualPricePKR ?? null,
         openingTime: dto.openingTime,
         closingTime: dto.closingTime,
         operatingDays: dto.operatingDays,
@@ -118,6 +119,7 @@ export class CourtService {
         bookingDurationMinutes: dto.bookingDurationMinutes ?? 60,
         description: dto.description ?? null,
         pricePerSlotPKR: dto.pricePerSlotPKR,
+        usualPricePKR: dto.usualPricePKR ?? null,
         openingTime: dto.openingTime,
         closingTime: dto.closingTime,
         operatingDays: dto.operatingDays,
@@ -154,6 +156,12 @@ export class CourtService {
 
   // "HH:mm" strings compare correctly as plain strings
   private validate(dto: CreateCourtDto) {
+    if (dto.usualPricePKR != null && dto.usualPricePKR <= dto.pricePerSlotPKR) {
+      throw new BadRequestException(
+        'Usual price must be higher than the price per slot (or leave it empty)',
+      );
+    }
+
     if (dto.closingTime <= dto.openingTime) {
       throw new BadRequestException(
         'Closing time must be after opening time',

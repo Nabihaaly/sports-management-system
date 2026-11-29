@@ -55,12 +55,26 @@ export class VenueDetailsDto {
   @IsString()
   @IsNotEmpty()
   courtsPriceRange!: string;
+
+  // Public contact number shown on the venue page (optional)
+  @IsOptional()
+  @Matches(/^\+?[\d\s-]{7,20}$/, { message: 'Invalid contact number' })
+  contactPhone?: string;
+}
+
+export class UpdateVenueContactDto {
+  // Send null or "" to remove the number
+  @IsOptional()
+  @Matches(/^$|^\+?[\d\s-]{7,20}$/, { message: 'Invalid contact number' })
+  contactPhone?: string | null;
 }
 
 export class CreateApplicationDto {
+  // Pehli application mein zaroori; owner profile already ho to skip (sirf venue)
+  @IsOptional()
   @ValidateNested()
   @Type(() => VenueOwnerDto)
-  venueOwner!: VenueOwnerDto;
+  venueOwner?: VenueOwnerDto;
 
   @ValidateNested()
   @Type(() => VenueDetailsDto)

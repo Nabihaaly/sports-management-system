@@ -194,6 +194,14 @@ const Page = () => {
               <Detail label="Sport" value={court.sport} />
               <Detail label="Max players" value={court.maxPlayers} />
               <Detail label="Price per slot" value={`Rs. ${court.pricePerSlotPKR}`} />
+              {court.usualPricePKR && court.usualPricePKR > court.pricePerSlotPKR && (
+                <Detail
+                  label="Usual price"
+                  value={`Rs. ${court.usualPricePKR} (${Math.round(
+                    (1 - court.pricePerSlotPKR / court.usualPricePKR) * 100,
+                  )}% off)`}
+                />
+              )}
               <Detail
                 label="Default slot length"
                 value={`${court.bookingDurationMinutes} min`}

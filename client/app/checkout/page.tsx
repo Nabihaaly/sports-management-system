@@ -10,6 +10,7 @@ import {
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import MultiCheckout from "@/Components/MultiCheckout";
 
 const CheckoutContent = () => {
   const bookingId = useSearchParams().get("bookingId");
@@ -294,6 +295,17 @@ const CheckoutContent = () => {
   );
 };
 
+// /checkout?bookingIds=a,b → several slots picked together (one booking each).
+// /checkout?bookingId=a   → the normal single / split checkout above.
+const CheckoutSwitch = () => {
+  const ids = (useSearchParams().get("bookingIds") ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+
+  return ids.length > 0 ? <MultiCheckout ids={ids} /> : <CheckoutContent />;
+};
+
 const Page = () => {
   return (
     <RequireRole role="PLAYER">
@@ -307,7 +319,7 @@ const Page = () => {
             </div>
           }
         >
-          <CheckoutContent />
+          <CheckoutSwitch />
         </Suspense>
       </div>
     </RequireRole>
