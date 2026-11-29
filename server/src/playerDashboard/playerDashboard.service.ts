@@ -6,7 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { WeekDay } from '@prisma/client';
+import {
+  Prisma,
+  WeekDay,
+  TournamentPackageStatus,
+} from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DAYS: WeekDay[] = [
@@ -24,6 +28,14 @@ const TIME_ZONE = 'Asia/Karachi';
 
 const SPLIT_INVITATION_MINUTES = 30;
 const SPLIT_PAYMENT_MINUTES = 20;
+
+const MINUTES_IN_DAY = 24 * 60;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+type TournamentWindow = {
+  start: number;
+  end: number;
+};
 
 @Injectable()
 export class playerDashboardService {
@@ -85,6 +97,137 @@ export class playerDashboardService {
     }
 
     return selectedDate;
+  }
+
+  // ---------- Time helpers ----------
+
+  // Converts "9:00", "09:00", "09:00:00", "9:00 AM", "09:00 pm" to minutes.
+  private toMinutes(time: string | null | undefined): number | null {
+    const match =
+      /^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?\s*$/i.exec(
+        time || '',
+      );
+
+    if (!match) {
+      return null;
+    }
+
+    let hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const period = match[3]?.toUpperCase();
+
+    if (period) {
+      if (hours === 12) hours = 0;
+      if (period === 'PM') hours += 12;
+    }
+
+    if (hours > 24 || minutes > 59) {
+      return null;
+    }
+
+    return hours * 60 + minutes;
+  }
+
+  // Returns a [start, end) window in minutes.
+  // An end time of "00:00" (or earlier than the start) means midnight.
+  private toWindow(
+    startTime: string,
+    endTime: string,
+  ): TournamentWindow | null {
+    const start = this.toMinutes(startTime);
+    let end = this.toMinutes(endTime);
+
+    if (start === null || end === null) {
+      return null;
+    }
+
+    if (end <= start) {
+      end += MINUTES_IN_DAY;
+    }
+
+    return { start, end };
+  }
+
+  private windowsOverlap(a: TournamentWindow, b: TournamentWindow) {
+    return a.start < b.end && a.end > b.start;
+  }
+
+  // ---------- Common tournament lookup ----------
+
+  // Loads every active tournament window for a court on a date.
+  // AVAILABLE and BOOKED packages reserve their courts.
+  // CANCELLED packages do not block slots.
+  private async getTournamentWindows(
+    db: Pick<Prisma.TransactionClient, 'tournamentPackageCourt'>,
+    courtId: string,
+    selectedDate: Date,
+  ): Promise<TournamentWindow[]> {
+    const dayStart = selectedDate;
+    const dayEnd = new Date(selectedDate.getTime() + ONE_DAY_MS);
+
+    const reservations = await db.tournamentPackageCourt.findMany({
+      where: {
+        courtId,
+        tournamentPackage: {
+          tournamentDate: {
+            gte: dayStart,
+            lt: dayEnd,
+          },
+          status: {
+            in: [
+              TournamentPackageStatus.AVAILABLE,
+              TournamentPackageStatus.BOOKED,
+            ],
+          },
+        },
+      },
+      select: {
+        tournamentPackage: {
+          select: {
+            startTime: true,
+            endTime: true,
+          },
+        },
+      },
+    });
+
+    const windows: TournamentWindow[] = [];
+
+    for (const reservation of reservations) {
+      const { startTime, endTime } = reservation.tournamentPackage;
+      const window = this.toWindow(startTime, endTime);
+
+      if (window) {
+        windows.push(window);
+      } else {
+        // A badly formatted tournament time would otherwise block nothing,
+        // so block the whole day to stay safe.
+        windows.push({ start: 0, end: MINUTES_IN_DAY });
+      }
+    }
+
+    return windows;
+  }
+
+  private isSlotInTournament(
+    startTime: string,
+    endTime: string,
+    tournamentWindows: TournamentWindow[],
+  ) {
+    if (tournamentWindows.length === 0) {
+      return false;
+    }
+
+    const slotWindow = this.toWindow(startTime, endTime);
+
+    // If the slot time can't be read, treat it as blocked on tournament days.
+    if (!slotWindow) {
+      return true;
+    }
+
+    return tournamentWindows.some((tournament) =>
+      this.windowsOverlap(slotWindow, tournament),
+    );
   }
 
   // ---------- Common booking conflict condition ----------
@@ -267,13 +410,16 @@ export class playerDashboardService {
 
     const day: WeekDay = DAYS[selectedDate.getUTCDay()];
 
-    const availabilityRows = court.availabilities.filter(
-      (availability) => availability.dayOfWeek === day,
-    );
+    const availabilityRows = court.availabilities
+      .filter((availability) => availability.dayOfWeek === day)
+      .sort(
+        (a, b) =>
+          (this.toMinutes(a.startTime) ?? 0) -
+          (this.toMinutes(b.startTime) ?? 0),
+      );
 
     const now = new Date();
 
-    // Find all bookings that currently block this court's slots.
     const bookings = await this.prisma.booking.findMany({
       where: {
         courtId,
@@ -292,16 +438,38 @@ export class playerDashboardService {
       ),
     );
 
-    const slots = availabilityRows.map((availability) => ({
-      id: availability.id,
-      startTime: availability.startTime,
-      endTime: availability.endTime,
-      status: bookedSlots.has(
+    const tournamentWindows = await this.getTournamentWindows(
+      this.prisma,
+      courtId,
+      selectedDate,
+    );
+
+    const slots = availabilityRows.map((availability) => {
+      const isBooked = bookedSlots.has(
         `${availability.startTime}|${availability.endTime}`,
-      )
-        ? 'BOOKED'
-        : 'AVAILABLE',
-    }));
+      );
+
+      const isTournamentReserved = this.isSlotInTournament(
+        availability.startTime,
+        availability.endTime,
+        tournamentWindows,
+      );
+
+      let status = 'AVAILABLE';
+
+      if (isBooked) {
+        status = 'BOOKED';
+      } else if (isTournamentReserved) {
+        status = 'TOURNAMENT';
+      }
+
+      return {
+        id: availability.id,
+        startTime: availability.startTime,
+        endTime: availability.endTime,
+        status,
+      };
+    });
 
     return {
       court: {
@@ -380,6 +548,25 @@ export class playerDashboardService {
           if (existingBooking) {
             throw new ConflictException(
               'That slot was just taken. Please select another slot.',
+            );
+          }
+
+          // Check whether this slot overlaps a tournament reservation.
+          const tournamentWindows = await this.getTournamentWindows(
+            tx,
+            courtId,
+            selectedDate,
+          );
+
+          if (
+            this.isSlotInTournament(
+              slot.startTime,
+              slot.endTime,
+              tournamentWindows,
+            )
+          ) {
+            throw new ConflictException(
+              'This slot is reserved for a tournament. Please select another slot.',
             );
           }
 
@@ -845,6 +1032,25 @@ export class playerDashboardService {
           if (existingBooking) {
             throw new ConflictException(
               'That slot was just taken. Please select another slot.',
+            );
+          }
+
+          // Check whether this slot overlaps a tournament reservation.
+          const tournamentWindows = await this.getTournamentWindows(
+            tx,
+            courtId,
+            selectedDate,
+          );
+
+          if (
+            this.isSlotInTournament(
+              slot.startTime,
+              slot.endTime,
+              tournamentWindows,
+            )
+          ) {
+            throw new ConflictException(
+              'This slot is reserved for a tournament. Please select another slot.',
             );
           }
 

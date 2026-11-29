@@ -20,6 +20,9 @@ import { MatchwithPlayersController } from './matchwith-players/matchwith-player
 import { MatchwithPlayersModule } from './matchwith-players/matchwith-players.module';
 import { StorageService } from './storage/storage.service';
 import { StorageModule } from './storage/storage.module';
+import { TournamentController } from './tournament/tournament.controller';
+import { TournamentModule } from './tournament/tournament.module';
+import { PlayerTournamentController } from './tournament/player-tournament.controller';
 
 @Module({
   imports: [
@@ -34,8 +37,9 @@ import { StorageModule } from './storage/storage.module';
     FriendModule,
     MatchwithPlayersModule,
     StorageModule,
+    TournamentModule,
   ],
-  controllers: [AppController, AuthController, FriendController, MatchwithPlayersController],
+  controllers: [AppController, AuthController, FriendController, MatchwithPlayersController, TournamentController, PlayerTournamentController],
   providers: [AppService, AuthapiService, FriendService],
 })
 export class AppModule {}

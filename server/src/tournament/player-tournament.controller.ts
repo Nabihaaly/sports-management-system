@@ -1,0 +1,57 @@
+
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Session,
+  UseGuards,
+} from "@nestjs/common";
+import { AuthGuard } from "@thallesp/nestjs-better-auth";
+import { Role } from "@prisma/client";
+
+import { TournamentService } from "./tournament.service";
+import { Roles } from "../common/decorators/role.decorators";
+import { RolesGuard } from "../common/guards/role.guards";
+
+interface CreateTournamentCounterOfferDto {
+  proposedPricePKR: number;
+  proposedStartTime: string;
+  proposedEndTime: string;
+  message?: string;
+}
+
+@Controller("tournament/player")
+@UseGuards(AuthGuard, RolesGuard)
+@Roles(Role.PLAYER)
+export class PlayerTournamentController {
+  constructor(
+    private readonly tournamentService: TournamentService,
+  ) {}
+
+  @Get("available")
+  async getAvailableTournamentPackages() {
+    return this.tournamentService.getAvailableTournamentPackages();
+  }
+
+  @Get("available/:id")
+  async getAvailableTournamentPackage(
+    @Param("id") id: string,
+  ) {
+    return this.tournamentService.getAvailableTournamentPackage(id);
+  }
+
+  @Post("available/:id/counter-offer")
+  async createCounterOffer(
+    @Session() session: any,
+    @Param("id") id: string,
+    @Body() body: CreateTournamentCounterOfferDto,
+  ) {
+    return this.tournamentService.createTournamentCounterOffer(
+      session.user.id,
+      id,
+      body,
+    );
+  }
+}
