@@ -81,10 +81,10 @@ const Page = () => {
       <div className="page-narrow">
 
         <Link
-          href="/dashboard"
+          href="/dashboard#find-players"
           className="btn-ghost -ml-4 mb-6"
         >
-          ← Back to venues
+          ← Back to Find players
         </Link>
 
         {loading && (

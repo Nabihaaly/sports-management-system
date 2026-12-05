@@ -12,8 +12,10 @@ import {
 
 import {
   searchPlayers,
+  sendFriendRequest,
   PlayerSearchResult,
 } from "../../services/playerProfile";
+import toast from "react-hot-toast";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -29,6 +31,25 @@ const Page = () => {
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  // Friend request per search result: profile id → "sending" | "sent"
+  const [friendState, setFriendState] = useState<Record<string, "sending" | "sent">>({});
+
+  const handleAddFriend = async (player: PlayerSearchResult) => {
+    setFriendState((s) => ({ ...s, [player.id]: "sending" }));
+    try {
+      const result = await sendFriendRequest(player.id);
+      toast.success(result?.message || `Friend request sent to ${player.displayName}`);
+      setFriendState((s) => ({ ...s, [player.id]: "sent" }));
+    } catch (e) {
+      // e.g. already friends, or a request is already pending
+      toast.error(e instanceof Error ? e.message : "Could not send friend request");
+      setFriendState((s) => {
+        const next = { ...s };
+        delete next[player.id];
+        return next;
+      });
+    }
+  };
 
   // Held booking states
   const [heldBookings, setHeldBookings] = useState<any[]>([]);
@@ -296,7 +317,7 @@ const Page = () => {
         </div>
 
         {/* Search Players */}
-        <section className="card-dark mb-12 p-6 sm:p-8">
+        <section id="find-players" className="card-dark mb-12 scroll-mt-24 p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-md">
               <p className="eyebrow text-lime">Find players</p>
@@ -304,7 +325,7 @@ const Page = () => {
                 Need a partner<br />or an opponent?
               </h2>
               <p className="mt-3 text-sm text-white/70">
-                Search by display name to view a player&apos;s public card.
+                Search by display name. Open a player&apos;s card or add them as a friend.
               </p>
             </div>
 
@@ -345,18 +366,61 @@ const Page = () => {
                   No players found with that name.
                 </p>
               ) : (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {players.map((player) => (
-                    <Link
-                      key={player.id}
-                      href={`/players/${player.id}`}
-                      className="inline-flex items-center gap-2 rounded-pill border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-lime hover:text-ink"
-                    >
-                      <span>{player.displayName}</span>
-                      <span aria-hidden="true">→</span>
-                    </Link>
-                  ))}
-                </div>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {players.map((player) => {
+                    const state = friendState[player.id];
+                    return (
+                      <li
+                        key={player.id}
+                        className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3"
+                      >
+                        <Link
+                          href={`/players/${player.id}`}
+                          className="group flex min-w-0 flex-1 items-center gap-3"
+                        >
+                          {player.profilePicture ? (
+                            <img
+                              src={player.profilePicture}
+                              alt=""
+                              className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-lime"
+                            />
+                          ) : (
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime font-heading text-lg font-black uppercase text-ink">
+                              {player.displayName.charAt(0)}
+                            </span>
+                          )}
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold text-white group-hover:underline">
+                              {player.displayName}
+                            </span>
+                            <span className="block truncate text-xs text-white/60">
+                              {[player.city, player.skillLevel?.toLowerCase()]
+                                .filter(Boolean)
+                                .join(" · ") || "View profile"}
+                            </span>
+                          </span>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => handleAddFriend(player)}
+                          disabled={!!state}
+                          className={`shrink-0 px-4 py-2 text-xs ${
+                            state === "sent"
+                              ? "btn-outline border-white/30 text-white disabled:opacity-100"
+                              : "btn-accent"
+                          }`}
+                        >
+                          {state === "sending"
+                            ? "Sending…"
+                            : state === "sent"
+                              ? "Request sent"
+                              : "Add friend"}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
             </div>
           )}
