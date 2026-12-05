@@ -6,20 +6,21 @@ import { useRouter } from "next/navigation";
 import { useSports } from "@/Context/SportsContext";
 import { getApplicationStatus, OwnerStatus } from "@/services/venueApplication";
 import Signout from "./Signout";
+import BookNowMenu from "./BookNowMenu";
 
-// Mockups: public → Platforms / Bookings / Live Streamings
-//          Player → Play / Tournaments / Go Live / My Bookings
-//          Owner  → Dashboards / Venues / Bookings / Tournaments
+// Guest links: "Book now" (venues page, with a sport dropdown) + landing sections.
+// 3D view has no link of its own — it is part of the venue page.
 const LINKS = {
   guest: [
-    { label: "Platforms", href: "/#platforms" },
-    { label: "Bookings", href: "/#bookings" },
-    { label: "Live Streamings", href: "/#live" },
+    { label: "Book now", href: "/venues" },
+    { label: "Find a rival", href: "/#rivals" },
+    { label: "List your venue", href: "/listYourVenue" },
   ],
   PLAYER: [
+    { label: "Book now", href: "/venues" }, // same sport menu as the landing page
     { label: "Play", href: "/dashboard" },
-    { label: "Tournaments", href: "/player/tournaments" },  
-    { label: "Go Live", href: "/dashboard#live" },
+    { label: "Tournaments", href: "/player/tournaments" },
+    { label: "Go Live", href: "/live" },
     { label: "My Profile", href: "/Profile" },
   ],
   OWNER: [
@@ -35,6 +36,7 @@ const Navbar = () => {
     useSports();
   const router = useRouter();
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false); // mobile menu
 
   const role = session?.user.role as "PLAYER" | "OWNER" | "ADMIN" | undefined;
   const isOwner = isLoggedIn && role === "OWNER";
@@ -96,18 +98,34 @@ const Navbar = () => {
         <ul className="hidden items-center gap-8 md:flex">
           {links.map((l) => (
             <li key={l.label}>
-              <Link
-                href={l.href}
-                className="text-sm font-medium text-muted transition hover:text-ink"
-              >
-                {l.label}
-              </Link>
+              {l.href === "/venues" ? (
+                <BookNowMenu />
+              ) : (
+                <Link
+                  href={l.href}
+                  className="text-sm font-medium text-muted transition hover:text-ink"
+                >
+                  {l.label}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
 
         {/* Right side */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* Mobile menu toggle */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink md:hidden"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
           {isLoggedIn ? (
             <>
               {isOwner && ownerStatus === null && (
@@ -127,7 +145,7 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <button onClick={() => setshowsignin(true)} className="btn-ghost">
+              <button onClick={() => setshowsignin(true)} className="btn-ghost hidden sm:inline-flex">
                 Login
               </button>
               <button onClick={() => setshowsignup(true)} className="btn-primary">
@@ -137,6 +155,37 @@ const Navbar = () => {
           )}
         </div>
       </nav>
+
+      {/* Mobile links */}
+      {menuOpen && (
+        <ul className="space-y-1 border-t border-line px-4 py-3 md:hidden">
+          {links.map((l) => (
+            <li key={l.label}>
+              <Link
+                href={l.href}
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-2xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-mist"
+              >
+                {l.label}
+              </Link>
+            </li>
+          ))}
+          {!isLoggedIn && (
+            <li className="sm:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setshowsignin(true);
+                }}
+                className="block w-full rounded-2xl px-3 py-2.5 text-left text-sm font-semibold text-ink transition hover:bg-mist"
+              >
+                Login
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
 
     </header>
   );

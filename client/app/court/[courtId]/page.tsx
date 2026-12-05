@@ -1,6 +1,7 @@
 "use client";
 
-import RequireRole from "@/Components/RequireRole";
+import { useSports } from "@/Context/SportsContext";
+import Court3DViewer from "@/Components/Court3DViewer";
 import {
   getCourt,
   getSlots,
@@ -12,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import toast from "react-hot-toast";
 
 const WEEKDAYS = [
   "SUNDAY",
@@ -65,8 +67,10 @@ const Calendar = ({
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  const currentYear = today.getFullYear();
+
   const [view, setView] = useState(
-    new Date(today.getFullYear(), today.getMonth(), 1)
+    new Date(currentYear, today.getMonth(), 1)
   );
 
   const year = view.getFullYear();
@@ -88,8 +92,11 @@ const isLastMonthOfYear =
   const blanks = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  const isCurrentMonth =
-    year === today.getFullYear() && month === today.getMonth();
+  const isFirstMonthOfYear = year === currentYear && month === 0;
+  const isLastMonthOfYear = year === currentYear && month === 11;
+
+  // Only display the current year in the year dropdown.
+  const years = [currentYear];
 
   const cells: (Date | null)[] = [
     ...Array.from({ length: blanks }, () => null),
@@ -228,6 +235,24 @@ const Page = () => {
   const { courtId } = useParams<{ courtId: string }>();
   const router = useRouter();
 
+  // Public page: sab dekh sakte hain; booking sirf logged-in player kar sakta hai.
+  const { isLoggedIn, session, setshowsignin } = useSports();
+  const isPlayer = isLoggedIn && session?.user.role === "PLAYER";
+
+  // Booking se pehle check. false → user ko bata diya, aage mat barho.
+  const canBook = () => {
+    if (!isLoggedIn) {
+      toast("Log in first to book this court");
+      setshowsignin(true);
+      return false;
+    }
+    if (!isPlayer) {
+      toast.error("Only player accounts can book courts");
+      return false;
+    }
+    return true;
+  };
+
   const [court, setCourt] = useState<any>(null);
   const [loadingCourt, setLoadingCourt] = useState(true);
 
@@ -317,7 +342,7 @@ const Page = () => {
 
   // Load accepted friends when the player selects split payment.
   useEffect(() => {
-    if (bookingType !== "SPLIT") return;
+    if (bookingType !== "SPLIT" || !isPlayer) return;
 
     let isMounted = true;
 
@@ -357,6 +382,8 @@ const Page = () => {
 
   // Create either a normal booking or a split booking.
   const handleBook = async () => {
+    if (!canBook()) return;
+
     if (!selected) {
       setError("Please select a time slot first");
       return;
@@ -388,11 +415,11 @@ const Page = () => {
         });
 
         // The split booking will appear in the player's Slots Held area.
-        alert("Invitation successfully sent!");
-setPanelOpen(false);
-setSelected(null);
-setSelectedFriendIds([]);
-setBookingType("SINGLE");
+        toast.success("Invitations sent");
+        setPanelOpen(false);
+        setSelected(null);
+        setSelectedFriendIds([]);
+        setBookingType("SINGLE");
       }
     } catch (e: any) {
       setError(e.message || "Unable to create booking");
@@ -417,7 +444,6 @@ setBookingType("SINGLE");
       : 0;
 
   return (
-    <RequireRole role="PLAYER">
       <div className="page-narrow">
 
         {loadingCourt && (
@@ -531,6 +557,21 @@ setBookingType("SINGLE");
               </div>
             </div>
 
+            {/* ---------- 3D view (owner ne scan upload kiya ho to) ---------- */}
+
+            {court.model3dUrl && (
+              <>
+                <p className="eyebrow mt-10">Preview</p>
+                <h2 className="section-title mt-1">Walk the court in 3D</h2>
+                <div className="mt-3">
+                  <Court3DViewer
+                    src={court.model3dUrl}
+                    alt={`3D view of ${court.courtName}`}
+                  />
+                </div>
+              </>
+            )}
+
             {/* ---------- Operating days ---------- */}
 
             <p className="eyebrow mt-10">Schedule</p>
@@ -575,7 +616,7 @@ setBookingType("SINGLE");
                 disabled={availableWeekdays.length === 0}
                 className="btn-accent shrink-0"
               >
-                Book this court →
+                {isPlayer ? "Book this court →" : "Check free slots →"}
               </button>
             </div>
 
@@ -710,19 +751,23 @@ setBookingType("SINGLE");
 </div>
 
               {selected && (
-                <p className="mt-5 rounded bg-gray-50 p-3 text-sm">
-                  {date} · {selected.startTime} - {selected.endTime} ·{" "}
-                  <b>Rs {court.pricePerSlotPKR.toLocaleString()}</b>
-                </p>
+                <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-mist/60 px-4 py-3">
+                  <p className="text-sm text-ink">
+                    {date} · {selected.startTime} - {selected.endTime}
+                  </p>
+                  <p className="shrink-0 font-heading text-lg font-black text-ink">
+                    Rs {court.pricePerSlotPKR.toLocaleString()}
+                  </p>
+                </div>
               )}
 
-              {selected && (
+              {selected && isPlayer && (
                 <>
-                  <h3 className="mt-5 mb-2 font-semibold">
+                  <h3 className="eyebrow mb-3 mt-8">
                     3. Choose payment type
                   </h3>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -730,16 +775,12 @@ setBookingType("SINGLE");
                         setSelectedFriendIds([]);
                         setError("");
                       }}
-                      className={`rounded border p-3 text-sm ${
-                        bookingType === "SINGLE"
-                          ? "border-green-600 bg-green-50 text-green-700"
-                          : "border-gray-300"
-                      }`}
+                      aria-pressed={bookingType === "SINGLE"}
+                      className={`${
+                        bookingType === "SINGLE" ? "chip-active" : "chip"
+                      } px-4 py-2 text-sm`}
                     >
-                      <b>Book normally</b>
-                      <span className="mt-1 block">
-                        Pay Rs {court.pricePerSlotPKR.toLocaleString()}
-                      </span>
+                      Single · Rs {court.pricePerSlotPKR.toLocaleString()}
                     </button>
 
                     <button
@@ -748,109 +789,166 @@ setBookingType("SINGLE");
                         setBookingType("SPLIT");
                         setError("");
                       }}
-                      className={`rounded border p-3 text-sm ${
-                        bookingType === "SPLIT"
-                          ? "border-green-600 bg-green-50 text-green-700"
-                          : "border-gray-300"
-                      }`}
+                      aria-pressed={bookingType === "SPLIT"}
+                      className={`${
+                        bookingType === "SPLIT" ? "chip-active" : "chip"
+                      } px-4 py-2 text-sm`}
                     >
-                      <b>Split payment</b>
-                      <span className="mt-1 block">
-                        Share with friends
-                      </span>
+                      Split with friends
                     </button>
                   </div>
                 </>
               )}
 
-              {bookingType === "SPLIT" && selected && (
-                <div className="mt-5 rounded-xl border p-3">
-                  <h3 className="font-semibold">4. Invite your friends</h3>
+              {bookingType === "SPLIT" && selected && isPlayer && (
+                <>
+                  <h3 className="eyebrow mb-1 mt-8">
+                    4. Invite your friends
+                  </h3>
 
-                  <p className="mt-1 text-xs text-gray-500">
-                    Select accepted friends who will share this booking.
-                    Everyone will pay their own equal share.
+                  <p className="mb-3 text-xs text-muted">
+                    Pick accepted friends to share this booking. Everyone
+                    pays their own equal share.
                   </p>
 
                   {loadingFriends && (
-                    <p className="mt-3 text-sm text-gray-500">
-                      Loading friends...
-                    </p>
+                    <div className="space-y-2" aria-busy="true">
+                      {[0, 1, 2].map((i) => (
+                        <div
+                          key={i}
+                          className="h-16 animate-pulse rounded-2xl bg-mist"
+                        />
+                      ))}
+                    </div>
                   )}
 
                   {!loadingFriends && friends.length === 0 && (
-                    <p className="mt-3 text-sm text-gray-500">
-                      You don't have any accepted friends yet.
-                    </p>
-                  )}
-
-                  <div className="mt-3 space-y-2">
-                    {friends.map((friend) => (
-                      <label
-                        key={friend.userId}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg border p-2"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedFriendIds.includes(friend.userId)}
-                          onChange={() => toggleFriend(friend.userId)}
-                          className="h-4 w-4 accent-green-600"
-                        />
-
-                        {friend.profilePicture ? (
-                          <img
-                            src={friend.profilePicture}
-                            alt={friend.displayName}
-                            className="h-9 w-9 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-sm">
-                            {friend.displayName?.charAt(0)?.toUpperCase() ||
-                              "?"}
-                          </div>
-                        )}
-
-                        <div>
-                          <p className="text-sm font-medium">
-                            {friend.displayName || friend.name}
-                          </p>
-                          {friend.city && (
-                            <p className="text-xs text-gray-500">
-                              {friend.city}
-                            </p>
-                          )}
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-
-                  {selectedFriendIds.length > 0 && (
-                    <div className="mt-4 rounded-lg bg-green-50 p-3 text-sm">
-                      <p>
-                        <b>Players:</b> {participantCount}
+                    <div className="rounded-3xl border border-dashed border-line p-6 text-center">
+                      <p className="font-heading text-base font-black uppercase tracking-tight text-ink">
+                        No friends yet
                       </p>
-                      <p>
-                        <b>Estimated share per player:</b> Rs{" "}
-                        {estimatedShare.toLocaleString()}
-                      </p>
-                      <p className="mt-2 text-xs text-gray-600">
-                        The exact split is calculated by the server. Any
-                        rounding difference is added to the creator's share.
+                      <p className="mt-1 text-sm text-muted">
+                        Add friends from a player's profile to split a
+                        booking.
                       </p>
                     </div>
                   )}
 
-                  <p className="mt-3 text-xs text-gray-500">
-                    Your slot will be held for 30 minutes while friends
-                    respond. Once everyone accepts, a 20-minute payment
-                    period begins.
+                  <div className="space-y-2">
+                    {friends.map((friend) => {
+                      const isChecked = selectedFriendIds.includes(
+                        friend.userId
+                      );
+
+                      return (
+                        <label
+                          key={friend.userId}
+                          className={`flex cursor-pointer items-center gap-3 rounded-2xl bg-mist/60 p-3 transition hover:bg-mist ${
+                            isChecked ? "ring-2 ring-ink" : ""
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleFriend(friend.userId)}
+                            className="h-4 w-4 shrink-0 accent-ink"
+                          />
+
+                          {friend.profilePicture ? (
+                            <img
+                              src={friend.profilePicture}
+                              alt={friend.displayName}
+                              className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-lime"
+                            />
+                          ) : (
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest font-heading text-sm font-black text-lime ring-2 ring-lime">
+                              {friend.displayName?.charAt(0)?.toUpperCase() ||
+                                "?"}
+                            </div>
+                          )}
+
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-ink">
+                              {friend.displayName || friend.name}
+                            </p>
+                            {friend.city && (
+                              <p className="truncate text-xs text-muted">
+                                {friend.city}
+                              </p>
+                            )}
+                          </div>
+
+                          {isChecked && (
+                            <p className="shrink-0 font-heading text-sm font-black text-ink">
+                              Rs {estimatedShare.toLocaleString()}
+                            </p>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  {selectedFriendIds.length > 0 && (
+                    <div className="card-dark mt-4 p-5">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="eyebrow text-lime">Players</p>
+                          <p className="mt-1 font-heading text-3xl font-black uppercase leading-[0.95] tracking-tight text-white">
+                            {participantCount}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="eyebrow text-lime">Share each</p>
+                          <p className="mt-1 font-heading text-3xl font-black uppercase leading-[0.95] tracking-tight text-white">
+                            Rs {estimatedShare.toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="mt-4 text-xs text-white/70">
+                        Estimate only — the server calculates the exact
+                        split. Any rounding difference goes to your share.
+                      </p>
+                    </div>
+                  )}
+
+                  <p className="mt-3 text-xs text-muted">
+                    Your slot is held for 30 minutes while friends respond.
+                    Once everyone accepts, a 20-minute payment window opens.
                   </p>
+                </>
+              )}
+
+              {error && (
+                <p className="mt-4 rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+                  {error}
+                </p>
+              )}
+
+              {!isPlayer && (
+                <div className="mt-6 rounded-2xl bg-mist/60 p-4">
+                  <p className="text-sm text-ink">
+                    {isLoggedIn
+                      ? "Only player accounts can book courts."
+                      : "You can check free slots here. Log in to book one."}
+                  </p>
+                  {!isLoggedIn && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPanelOpen(false);
+                        canBook();
+                      }}
+                      className="btn-primary mt-3 w-full"
+                    >
+                      Log in to book
+                    </button>
+                  )}
                 </div>
               )}
 
-              {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-
+              {isPlayer && (
               <button
+                type="button"
                 disabled={
                   !selected ||
                   loadingSlots ||
@@ -861,7 +959,9 @@ setBookingType("SINGLE");
                       selectedFriendIds.length === 0))
                 }
                 onClick={handleBook}
-                className="btn-primary mt-6 w-full"
+                className={`${
+                  bookingType === "SPLIT" ? "btn-accent" : "btn-primary"
+                } mt-6 w-full`}
               >
                 {submitting
                   ? "Processing..."
@@ -869,11 +969,11 @@ setBookingType("SINGLE");
                   ? "Send split invitations"
                   : "Book this slot"}
               </button>
+              )}
             </div>
           </div>
         )}
       </div>
-    </RequireRole>
   );
 };
 

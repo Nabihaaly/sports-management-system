@@ -14,7 +14,7 @@ import { Role } from '@prisma/client';
 import { RolesGuard } from 'src/common/guards/role.guards';
 import { Roles } from 'src/common/decorators/role.decorators';
 import { VenueApplicationService } from './venue-application.service';
-import { CreateApplicationDto } from './dto/create-application.dto';
+import { CreateApplicationDto, UpdateVenueContactDto } from './dto/create-application.dto';
 
 import { Delete, UploadedFiles, UseInterceptors } from '@nestjs/common'; // existing import mein merge karo
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -55,6 +55,18 @@ export class VenueApplicationController {
     @Body() dto: UpdateVenueImagesDto,
   ) {
     return this.venueApplication.setImages(session.user.id, id, dto.images);
+  }
+
+  // PATCH /venue-application/:id/contact — public contact number (set or clear)
+  @Patch(':id/contact')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(Role.OWNER)
+  setContact(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Body() dto: UpdateVenueContactDto,
+  ) {
+    return this.venueApplication.setContactPhone(session.user.id, id, dto.contactPhone);
   }
 
   @Patch(':id/active')

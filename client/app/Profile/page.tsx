@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import RequireRole from "@/Components/RequireRole";
+import FriendsList from "@/Components/FriendsList";
 import {
   getProfile,
   updateProfile,
@@ -584,6 +585,8 @@ const Page = () => {
               </div>
             </div>
 
+            <FriendsList />
+ 
           </div>
         )}
 

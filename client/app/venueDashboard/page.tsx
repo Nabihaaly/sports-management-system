@@ -7,7 +7,9 @@ import {
   getMyVenues,
   OwnerVenue,
   setVenueActive,
+  setVenueContact,
 } from "@/services/courts";
+import toast from "react-hot-toast";
 import RequireRole from "@/Components/RequireRole";
 
 import ImagePicker from "@/Components/ImagePicker";
@@ -264,6 +266,50 @@ const Page = () => {
                         Price range: {selectedVenue.courtsPriceRange}
                       </span>
                     </div>
+
+                    {/* Public contact number (players see it on the venue page) */}
+                    <form
+                      key={selectedVenue.id}
+                      className="flex flex-wrap items-end gap-2 pt-1"
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const value = String(
+                          new FormData(e.currentTarget).get("contactPhone") ?? ""
+                        );
+                        try {
+                          await setVenueContact(selectedVenue.id, value);
+                          toast.success(
+                            value.trim()
+                              ? "Contact number saved"
+                              : "Contact number removed"
+                          );
+                          await loadVenues();
+                        } catch (err) {
+                          toast.error(
+                            err instanceof Error
+                              ? err.message
+                              : "Could not save the number"
+                          );
+                        }
+                      }}
+                    >
+                      <div>
+                        <label htmlFor="venue-contact" className="label">
+                          Contact number
+                        </label>
+                        <input
+                          id="venue-contact"
+                          name="contactPhone"
+                          type="tel"
+                          defaultValue={selectedVenue.contactPhone ?? ""}
+                          placeholder="+92 300 1234567"
+                          className="input w-56"
+                        />
+                      </div>
+                      <button type="submit" className="btn-outline">
+                        Save
+                      </button>
+                    </form>
                   </div>
 
                   <button

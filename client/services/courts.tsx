@@ -28,6 +28,7 @@ export interface CourtInput {
   bookingDurationMinutes: number;
   description?: string;
   pricePerSlotPKR: number;
+  usualPricePKR?: number | null; // optional "was" price → shown as a discount
   openingTime: string;
   closingTime: string;
   operatingDays: WeekDay[];
@@ -45,6 +46,7 @@ export interface Court {
   bookingDurationMinutes: number;
   description: string | null;
   pricePerSlotPKR: number;
+  usualPricePKR: number | null;
   openingTime: string;
   closingTime: string;
   operatingDays: WeekDay[];
@@ -67,6 +69,7 @@ export interface OwnerVenue {
   sizeOfVenue: string;
   images: string[];
   courtsPriceRange: string;
+  contactPhone: string | null;
   isActive: boolean;
   courts: Court[];
 }
@@ -210,4 +213,15 @@ export async function getOwnerBookings(filters: {
     credentials: "include",
   });
   return parse(response);
+}
+
+// Public contact number of a venue (empty string clears it)
+export async function setVenueContact(venueId: string, contactPhone: string) {
+  const response = await fetch(`${API_URL}/venue-application/${venueId}/contact`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contactPhone: contactPhone.trim() || null }),
+  });
+  return parse(response) as Promise<{ id: string; contactPhone: string | null }>;
 }

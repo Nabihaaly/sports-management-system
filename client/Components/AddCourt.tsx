@@ -83,6 +83,10 @@ const AddCourts = ({ venueId, venueName, court, onClose, onCreated }: Props) => 
   const [pricePerSlotPKR, setPricePerSlotPKR] = useState(
     court ? String(court.pricePerSlotPKR) : "",
   );
+  // Optional "usual" price. When higher than the slot price, players see a discount.
+  const [usualPricePKR, setUsualPricePKR] = useState(
+    court?.usualPricePKR ? String(court.usualPricePKR) : "",
+  );
   const [openingTime, setOpeningTime] = useState(court?.openingTime ?? "09:00");
   const [closingTime, setClosingTime] = useState(court?.closingTime ?? "22:00");
   const [description, setDescription] = useState(court?.description ?? "");
@@ -244,6 +248,7 @@ const AddCourts = ({ venueId, venueName, court, onClose, onCreated }: Props) => 
         bookingDurationMinutes: Number(bookingDurationMinutes),
         description: description || undefined,
         pricePerSlotPKR: Number(pricePerSlotPKR),
+        usualPricePKR: usualPricePKR.trim() ? Number(usualPricePKR) : null,
         openingTime,
         closingTime,
         operatingDays,
@@ -391,6 +396,25 @@ const AddCourts = ({ venueId, venueName, court, onClose, onCreated }: Props) => 
                   onChange={(e) => setPricePerSlotPKR(e.target.value)}
                   className={input}
                 />
+              </div>
+
+              <div>
+                <label htmlFor="court-usual-price" className="label">Usual price (optional)</label>
+                <input
+                  id="court-usual-price"
+                  type="number"
+                  min={0}
+                  value={usualPricePKR}
+                  onChange={(e) => setUsualPricePKR(e.target.value)}
+                  placeholder="Leave empty for no discount"
+                  aria-describedby="court-usual-price-hint"
+                  className={input}
+                />
+                <p id="court-usual-price-hint" className="mt-1.5 text-xs text-muted">
+                  {usualPricePKR.trim() && Number(usualPricePKR) > Number(pricePerSlotPKR) && Number(pricePerSlotPKR) > 0
+                    ? `Players see ${Math.round((1 - Number(pricePerSlotPKR) / Number(usualPricePKR)) * 100)}% off`
+                    : "Set it higher than the slot price to show a discount."}
+                </p>
               </div>
             </div>
 

@@ -87,24 +87,31 @@ const RequestToPlay = () => {
           setError("");
           setSuccess("");
         }}
-        className="rounded-full bg-green-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-green-700"
+        className="btn-primary"
       >
-        + Request to Play
+        Request to play
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+        <div className="modal-backdrop z-[100]">
+          <div className="modal">
 
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-bold">
-                Request to Play
-              </h2>
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <p className="eyebrow">Matchmaking</p>
+                <h2 className="mt-2 font-heading text-3xl font-black uppercase leading-[0.95] tracking-tight text-ink">
+                  Request to play
+                </h2>
+                <p className="mt-2 text-sm text-muted">
+                  Tell us when you&apos;re free and we&apos;ll match you with players.
+                </p>
+              </div>
 
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-2xl text-gray-500 hover:text-black"
+                aria-label="Close"
+                className="btn-ghost h-8 w-8 shrink-0 px-0 text-lg"
               >
                 &times;
               </button>
@@ -112,14 +119,14 @@ const RequestToPlay = () => {
 
             {success ? (
               <div>
-                <p className="mb-5 rounded-lg bg-green-50 p-4 text-sm text-green-700">
+                <p className="mb-5 rounded-2xl bg-success-soft p-3 text-sm font-medium text-success">
                   {success}
                 </p>
 
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="w-full rounded-lg bg-green-600 px-4 py-3 text-white hover:bg-green-700"
+                  className="btn-primary w-full"
                 >
                   Done
                 </button>
@@ -128,14 +135,15 @@ const RequestToPlay = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium">
-                    Preferred Sport
+                  <label htmlFor="rtp-sport" className="label">
+                    Preferred sport
                   </label>
 
                   <select
+                    id="rtp-sport"
                     value={preferredSport}
                     onChange={(e) => setPreferredSport(e.target.value)}
-                    className="w-full rounded-lg border p-3 outline-none focus:border-black"
+                    className="input"
                     required
                   >
                     <option value="">Select a sport</option>
@@ -149,77 +157,91 @@ const RequestToPlay = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium">
-                    Available Date
+                  <label htmlFor="rtp-date" className="label">
+                    Available date
                   </label>
 
                   <input
+                    id="rtp-date"
                     type="date"
                     value={date}
                     min={today}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full rounded-lg border p-3 outline-none focus:border-black"
+                    className="input"
                     required
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-sm font-medium">
-                      Available From
+                    <label htmlFor="rtp-from" className="label">
+                      Available from
                     </label>
 
                     <input
+                      id="rtp-from"
                       type="time"
                       value={availableFrom}
                       onChange={(e) => setAvailableFrom(e.target.value)}
-                      className="w-full rounded-lg border p-3 outline-none focus:border-black"
+                      className="input"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium">
-                      Available Until
+                    <label htmlFor="rtp-until" className="label">
+                      Available until
                     </label>
 
                     <input
+                      id="rtp-until"
                       type="time"
                       value={availableUntil}
                       onChange={(e) => setAvailableUntil(e.target.value)}
-                      className="w-full rounded-lg border p-3 outline-none focus:border-black"
+                      className="input"
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium">
+                  <label htmlFor="rtp-budget" className="label">
                     Budget (PKR)
                   </label>
 
                   <input
+                    id="rtp-budget"
                     type="number"
                     min="0"
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
                     placeholder="Enter your budget"
-                    className="w-full rounded-lg border p-3 outline-none focus:border-black"
+                    className="input"
                     required
                   />
                 </div>
 
                 {error && (
-                  <p className="text-sm text-red-600">{error}</p>
+                  <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full rounded-lg bg-green-600 px-4 py-3 font-medium text-white transition hover:bg-green-700 disabled:opacity-50"
-                >
-                  {loading ? "Submitting..." : "Submit Request"}
-                </button>
+                <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="btn-ghost"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="btn-accent"
+                  >
+                    {loading ? "Submitting..." : "Submit request"}
+                  </button>
+                </div>
 
               </form>
             )}

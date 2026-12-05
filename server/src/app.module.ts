@@ -20,6 +20,8 @@ import { MatchwithPlayersController } from './matchwith-players/matchwith-player
 import { MatchwithPlayersModule } from './matchwith-players/matchwith-players.module';
 import { StorageService } from './storage/storage.service';
 import { StorageModule } from './storage/storage.module';
+import { ReviewsModule } from './reviews/reviews.module';
+import { LiveModule } from './live/live.module';
 import { TournamentController } from './tournament/tournament.controller';
 import { TournamentModule } from './tournament/tournament.module';
 import { PlayerTournamentController } from './tournament/player-tournament.controller';
@@ -37,6 +39,8 @@ import { PlayerTournamentController } from './tournament/player-tournament.contr
     FriendModule,
     MatchwithPlayersModule,
     StorageModule,
+    ReviewsModule,
+    LiveModule,
     TournamentModule,
   ],
   controllers: [AppController, AuthController, FriendController, MatchwithPlayersController, TournamentController, PlayerTournamentController],

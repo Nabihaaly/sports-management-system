@@ -5,6 +5,7 @@ export interface VenueOwnerInput {
 }
 
 export interface VenueDetailsInput {
+  contactPhone?: string; // public venue number (optional)
   venueName: string;
   description: string;
   address: string;
@@ -24,6 +25,7 @@ export type OwnerStatus = ApplicationStatus;
 //   PENDING / REJECTED → sabse naye venue ka status
 export async function getApplicationStatus(): Promise<{
   status: ApplicationStatus | null;
+  hasOwnerProfile?: boolean; // owner personal details already saved?
 }> {
   const response = await fetch("http://localhost:3001/venue-application/status", {
     method: "GET",
@@ -39,8 +41,9 @@ export async function getApplicationStatus(): Promise<{
   return data;
 }
 
+// venueOwner null → owner profile already hai, sirf naya venue
 export async function createApplication(
-  venueOwner: VenueOwnerInput,
+  venueOwner: VenueOwnerInput | null,
   venueDetails: VenueDetailsInput,
 ) {
   const response = await fetch("http://localhost:3001/venue-application", {
@@ -49,7 +52,14 @@ export async function createApplication(
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ venueOwner, venueDetails }),
+    // empty contact number is not sent (backend validates the format)
+    body: JSON.stringify(
+      (() => {
+        const { contactPhone, ...rest } = venueDetails;
+        const details = contactPhone?.trim() ? { ...rest, contactPhone: contactPhone.trim() } : rest;
+        return venueOwner ? { venueOwner, venueDetails: details } : { venueDetails: details };
+      })(),
+    ),
   });
 
   const data = await response.json();

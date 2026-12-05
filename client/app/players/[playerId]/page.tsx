@@ -10,7 +10,8 @@ import {
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-
+import toast from "react-hot-toast";
+import { getStreamByProfile, liveSince, LiveStream } from "@/services/live";
 
 const Page = () => {
   const params = useParams();
@@ -22,9 +23,18 @@ const Page = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sendingRequest, setSendingRequest] = useState(false);
-const [requestSent, setRequestSent] = useState(false);
-const [friendError, setFriendError] = useState("");
-const [friendMessage, setFriendMessage] = useState("");
+  const [requestSent, setRequestSent] = useState(false);
+  const [friendError, setFriendError] = useState("");
+  const [friendMessage, setFriendMessage] = useState("");
+  // FR-13: show "watch live" on a friend's profile while they are streaming
+  const [liveStream, setLiveStream] = useState<LiveStream | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    getStreamByProfile(id)
+      .then((r) => setLiveStream(r.stream))
+      .catch(() => setLiveStream(null));
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -42,37 +52,39 @@ const [friendMessage, setFriendMessage] = useState("");
   }, [id]);
 
   const handleAddFriend = async () => {
-  if (!profile) return;
+    if (!profile) return;
 
-  try {
-    setSendingRequest(true);
-    setFriendError("");
-    setFriendMessage("");
+    try {
+      setSendingRequest(true);
+      setFriendError("");
+      setFriendMessage("");
 
-    const result = await sendFriendRequest(profile.id);
+      const result = await sendFriendRequest(profile.id);
 
-    setRequestSent(true);
-    setFriendMessage(result.message);
-  } catch (error) {
-    setFriendError(
-      error instanceof Error
-        ? error.message
-        : "Failed to send friend request"
-    );
-  } finally {
-    setSendingRequest(false);
-  }
-};
+      setRequestSent(true);
+      setFriendMessage(result.message);
+      toast.success(result.message || "Friend request sent");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to send friend request";
+      setFriendError(message);
+      toast.error(message);
+    } finally {
+      setSendingRequest(false);
+    }
+  };
 
   return (
     <RequireRole role="PLAYER">
       <div className="page-narrow">
 
         <Link
-          href="/dashboard"
+          href="/dashboard#find-players"
           className="btn-ghost -ml-4 mb-6"
         >
-          ← Back to venues
+          ← Back to Find players
         </Link>
 
         {loading && (
@@ -89,9 +101,29 @@ const [friendMessage, setFriendMessage] = useState("");
         {!loading && !error && profile && (
           <div className="space-y-5">
 
+            {liveStream && (
+              <Link
+                href={`/live/${liveStream.id}`}
+                className="flex flex-wrap items-center gap-3 rounded-3xl bg-forest p-4 text-white transition hover:bg-forest-deep sm:px-6"
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-pill bg-danger px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-heading text-lg font-black uppercase leading-tight">
+                    {liveStream.title}
+                  </span>
+                  <span className="block text-xs text-white/70">
+                    {profile.displayName} is live · {liveSince(liveStream.startedAt)}
+                  </span>
+                </span>
+                <span className="btn-accent px-4 py-2 text-xs">Watch live</span>
+              </Link>
+            )}
+
             {/* Profile Header */}
             <div className="card p-6 sm:p-8">
-              <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+              <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-between">
 
                 {profile.profilePicture ? (
                   <img
@@ -105,7 +137,7 @@ const [friendMessage, setFriendMessage] = useState("");
                   </div>
                 )}
 
-                <div className="text-center sm:text-left">
+                <div className="flex-1 text-center sm:text-left">
                   <p className="eyebrow">Player card</p>
 
                   <h1 className="page-title mt-1">
@@ -129,6 +161,31 @@ const [friendMessage, setFriendMessage] = useState("");
                         : "Not available for matching"}
                     </span>
                   </div>
+                </div>
+
+                <div className="flex w-full shrink-0 flex-col items-center gap-2 sm:w-auto sm:items-end">
+                  <button
+                    type="button"
+                    onClick={handleAddFriend}
+                    disabled={sendingRequest || requestSent}
+                    className={`w-full sm:w-auto ${
+                      requestSent ? "btn-outline" : "btn-accent"
+                    }`}
+                  >
+                    {sendingRequest
+                      ? "Sending..."
+                      : requestSent
+                      ? "Request sent"
+                      : "Add friend"}
+                  </button>
+
+                  {friendMessage && (
+                    <p className="text-xs text-muted">{friendMessage}</p>
+                  )}
+
+                  {friendError && (
+                    <p className="text-xs text-danger">{friendError}</p>
+                  )}
                 </div>
               </div>
 
@@ -188,32 +245,6 @@ const [friendMessage, setFriendMessage] = useState("");
                 </p>
               )}
             </div>
-
-            <div className="mt-4">
-  <button
-    onClick={handleAddFriend}
-    disabled={sendingRequest || requestSent}
-    className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-  >
-    {sendingRequest
-      ? "Sending..."
-      : requestSent
-      ? "Request Sent"
-      : "Add Friend"}
-  </button>
-
-  {friendMessage && (
-    <p className="mt-2 text-sm text-green-600">
-      {friendMessage}
-    </p>
-  )}
-
-  {friendError && (
-    <p className="mt-2 text-sm text-red-600">
-      {friendError}
-    </p>
-  )}
-</div>
 
           </div>
         )}

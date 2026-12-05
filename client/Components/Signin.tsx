@@ -25,7 +25,10 @@ const Signin = () => {
 
         const role = response.data.user.role;
         const route = await getHomeRoute(role);
-        router.push(route);
+        // signIn ke baad client session khud refetch hota hai; ek tick de do taake
+        // destination page ka RequireRole logged-out state na dekhe
+        await authClient.getSession();
+        router.replace(route);
       } else {
         toast.error("Invalid email or password");
       }

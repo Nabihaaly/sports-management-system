@@ -1,24 +1,30 @@
 import type { Metadata } from "next";
-import { Archivo, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./global.css";
 import { Toaster } from "react-hot-toast";
 import { SportsProvider } from "@/Context/SportsContext";
 import Navbar from "@/Components/Navbar";
 import AuthModals from "@/Components/AuthModals";
 
+// Fonts live in app/fonts (open-source, OFL licence), so the site never has to
+// download them from Google while building or running.
+
 // Variable Archivo with the width axis → condensed display headings (font-stretch in CSS)
-const archivo = Archivo({
+const archivo = localFont({
   variable: "--font-archivo",
-  subsets: ["latin"],
-  weight: "variable",
-  style: ["normal", "italic"],
-  axes: ["wdth"],
+  display: "swap",
+  src: [
+    { path: "./fonts/archivo-latin-wdth-normal.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/archivo-latin-wdth-italic.woff2", weight: "100 900", style: "italic" },
+  ],
+  // tells the browser this file supports widths 62%–125% (needed for font-stretch)
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-const dmSans = DM_Sans({
+const dmSans = localFont({
   variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  src: [{ path: "./fonts/dm-sans-latin-wght-normal.woff2", weight: "100 1000", style: "normal" }],
 });
 
 export const metadata: Metadata = {
