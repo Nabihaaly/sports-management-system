@@ -18,6 +18,8 @@ import {
   toWindow,
   windowsOverlap,
 } from '../common/court-reservations';
+import { TX_OPTIONS } from '../common/transaction-options';
+import { RewardsService } from '../rewards/rewards.service';
 
 const DAYS: WeekDay[] = [
   WeekDay.SUNDAY,
@@ -36,7 +38,10 @@ type TournamentWindow = TimeWindow;
 
 @Injectable()
 export class playerDashboardService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private rewards: RewardsService,
+  ) {}
 
   // ---------- 0. Player dashboard ----------
 
@@ -551,6 +556,8 @@ export class playerDashboardService {
       startTime: booking.startTime,
       endTime: booking.endTime,
       totalPricePKR: booking.totalPricePKR,
+      // Rs taken off with reward points (single bookings)
+      rewardDiscountPKR: booking.rewardDiscountPKR,
 
       bookingType: booking.bookingType,
       splitStatus: booking.splitStatus,
@@ -566,6 +573,7 @@ export class playerDashboardService {
             invitationStatus: currentParticipant.invitationStatus,
             paymentStatus: currentParticipant.paymentStatus,
             paidAt: currentParticipant.paidAt,
+            rewardDiscountPKR: currentParticipant.rewardDiscountPKR,
           }
         : null,
 
@@ -594,7 +602,12 @@ export class playerDashboardService {
 
   // ---------- 6. Confirm an ordinary single booking ----------
 
-  async confirmBooking(userId: string, bookingId: string) {
+  // usePoints: take the allowed reward-points discount off the price.
+  async confirmBooking(
+    userId: string,
+    bookingId: string,
+    options: { usePoints?: boolean } = {},
+  ) {
     const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
     });
@@ -629,28 +642,55 @@ export class playerDashboardService {
       );
     }
 
-    const updated = await this.prisma.booking.updateMany({
-      where: {
-        id: bookingId,
-        userId,
-        status: 'PENDING',
-        bookingType: 'SINGLE',
-        createdAt: {
-          gt: new Date(Date.now() - HOLD_MINUTES * 60 * 1000),
+    // Payment, points used and points earned succeed or fail together.
+    const reward = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.booking.updateMany({
+        where: {
+          id: bookingId,
+          userId,
+          status: 'PENDING',
+          bookingType: 'SINGLE',
+          createdAt: {
+            gt: new Date(Date.now() - HOLD_MINUTES * 60 * 1000),
+          },
         },
-      },
-      data: {
-        status: 'CONFIRMED',
-      },
-    });
+        data: {
+          status: 'CONFIRMED',
+        },
+      });
 
-    if (updated.count === 0) {
-      throw new BadRequestException(
-        'Your booking hold has expired or is no longer active.',
-      );
-    }
+      if (updated.count === 0) {
+        throw new BadRequestException(
+          'Your booking hold has expired or is no longer active.',
+        );
+      }
 
-    return this.getBooking(userId, bookingId);
+      if (options.usePoints === true) {
+        const discount = await this.rewards.redeemForPayment(tx, {
+          userId,
+          pricePKR: booking.totalPricePKR,
+          ref: { bookingId },
+          reason: 'Discount on court booking',
+        });
+
+        await tx.booking.update({
+          where: { id: bookingId },
+          data: { rewardDiscountPKR: discount },
+        });
+      }
+
+      return this.rewards.awardForPaidBooking(tx, {
+        userId,
+        ref: { bookingId },
+        kind: 'COURT',
+        reason: 'Court booking',
+      });
+    }, TX_OPTIONS);
+
+    return {
+      ...(await this.getBooking(userId, bookingId)),
+      reward,
+    };
   }
 
   // ---------- 7. Get all active holds for the logged-in player ----------
@@ -1044,8 +1084,8 @@ export class playerDashboardService {
       return;
     }
 
-    await this.prisma.$transaction([
-      this.prisma.booking.updateMany({
+    await this.prisma.$transaction(async (tx) => {
+      const cancelled = await tx.booking.updateMany({
         where: {
           id: bookingId,
           status: 'PENDING',
@@ -1053,8 +1093,9 @@ export class playerDashboardService {
         data: {
           status: 'CANCELLED',
         },
-      }),
-      this.prisma.bookingParticipant.updateMany({
+      });
+
+      await tx.bookingParticipant.updateMany({
         where: {
           bookingId,
           invitationStatus: 'PENDING',
@@ -1062,8 +1103,13 @@ export class playerDashboardService {
         data: {
           invitationStatus: 'EXPIRED',
         },
-      }),
-    ]);
+      });
+
+      // Players who already paid their share get their used points back.
+      if (cancelled.count > 0 && paymentExpired) {
+        await this.rewards.reverseForCancelledBooking(tx, { bookingId });
+      }
+    }, TX_OPTIONS);
   }
 
   // ---------- 10. Get invitations received by a player ----------
@@ -1333,9 +1379,11 @@ export class playerDashboardService {
 
   // ---------- 13. Confirm individual participant payment ----------
 
+  // usePoints: take the allowed reward-points discount off this share.
   async confirmSplitPayment(
     userId: string,
     bookingId: string,
+    options: { usePoints?: boolean } = {},
   ) {
     await this.expireSplitBooking(bookingId);
 
@@ -1389,13 +1437,34 @@ export class playerDashboardService {
         };
       }
 
-      await tx.bookingParticipant.update({
-        where: { id: participant.id },
+      // Conditional: two clicks cannot both record the payment.
+      const paid = await tx.bookingParticipant.updateMany({
+        where: { id: participant.id, paymentStatus: 'PENDING' },
         data: {
           paymentStatus: 'PAID',
           paidAt: new Date(),
         },
       });
+
+      if (paid.count === 0) {
+        return {
+          message: 'Your share has already been recorded as paid.',
+        };
+      }
+
+      if (options.usePoints === true) {
+        const discount = await this.rewards.redeemForPayment(tx, {
+          userId,
+          pricePKR: participant.amountPKR,
+          ref: { bookingId },
+          reason: 'Discount on split booking share',
+        });
+
+        await tx.bookingParticipant.update({
+          where: { id: participant.id },
+          data: { rewardDiscountPKR: discount },
+        });
+      }
 
       const unpaidCount =
         await tx.bookingParticipant.count({
@@ -1407,7 +1476,7 @@ export class playerDashboardService {
         });
 
       if (unpaidCount === 0) {
-        await tx.booking.updateMany({
+        const confirmed = await tx.booking.updateMany({
           where: {
             id: bookingId,
             status: 'PENDING',
@@ -1419,9 +1488,33 @@ export class playerDashboardService {
           },
         });
 
+        // Every player who paid a share earns points for this booking.
+        let reward: Awaited<
+          ReturnType<RewardsService['awardForPaidBooking']>
+        > = null;
+
+        if (confirmed.count > 0) {
+          const payers = await tx.bookingParticipant.findMany({
+            where: { bookingId, paymentStatus: 'PAID' },
+            select: { userId: true },
+          });
+
+          for (const payer of payers) {
+            const result = await this.rewards.awardForPaidBooking(tx, {
+              userId: payer.userId,
+              ref: { bookingId },
+              kind: 'COURT',
+              reason: 'Split court booking',
+            });
+
+            if (payer.userId === userId) reward = result;
+          }
+        }
+
         return {
           message: 'Everyone has paid. Booking confirmed.',
           status: 'CONFIRMED',
+          reward,
         };
       }
 
@@ -1429,6 +1522,6 @@ export class playerDashboardService {
         message: 'Your share has been recorded.',
         remainingPayments: unpaidCount,
       };
-    });
+    }, TX_OPTIONS);
   }
 }

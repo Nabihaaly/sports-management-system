@@ -123,14 +123,17 @@ export class playerDashboardController {
   }
 
   // Confirm an individual participant's payment.
+  // Body (optional): { usePoints: true } to use reward points on this share.
   @Post('bookings/:id/pay')
   confirmSplitPayment(
     @Session() session: UserSession,
     @Param('id') id: string,
+    @Body() body: { usePoints?: boolean },
   ) {
     return this.playerservice.confirmSplitPayment(
       session.user.id,
       id,
+      { usePoints: body?.usePoints === true },
     );
   }
 
@@ -155,14 +158,17 @@ export class playerDashboardController {
     );
   }
 
+  // Body (optional): { usePoints: true } to use reward points.
   @Post('bookings/:id/confirm')
   confirmBooking(
     @Session() session: UserSession,
     @Param('id') id: string,
+    @Body() body: { usePoints?: boolean },
   ) {
     return this.playerservice.confirmBooking(
       session.user.id,
       id,
+      { usePoints: body?.usePoints === true },
     );
   }
 }

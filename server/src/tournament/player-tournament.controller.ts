@@ -86,14 +86,17 @@ export class PlayerTournamentController {
   }
 
   // Simulated payment for an accepted offer (1-hour deadline)
+  // Body (optional): { usePoints: true } to use reward points.
   @Post("bookings/:id/pay")
   async payTournamentBooking(
     @Session() session: any,
     @Param("id") id: string,
+    @Body() body: { usePoints?: boolean },
   ) {
     return this.tournamentService.payTournamentBooking(
       session.user.id,
       id,
+      { usePoints: body?.usePoints === true },
     );
   }
 }

@@ -20,6 +20,7 @@ const LINKS = {
     { label: "Book now", href: "/venues" }, // same sport menu as the landing page
     { label: "Play", href: "/dashboard" },
     { label: "Tournaments", href: "/player/tournaments" },
+    { label: "Rewards", href: "/player/rewards" },
     { label: "Go Live", href: "/live" },
     { label: "My Profile", href: "/Profile" },
   ],

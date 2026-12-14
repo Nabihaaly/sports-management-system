@@ -15,13 +15,8 @@ import {
   findCourtConflicts,
   todayInPakistan,
 } from "../common/court-reservations";
-
-// The database is remote, so a transaction with several queries can take
-// longer than Prisma's 5-second default. Give tournament transactions room.
-const TX_OPTIONS = {
-  maxWait: 10000,
-  timeout: 20000,
-};
+import { TX_OPTIONS } from "../common/transaction-options";
+import { RewardsService } from "../rewards/rewards.service";
 
 interface CreateTournamentDto {
   venueId: string;
@@ -47,7 +42,10 @@ interface CreateTournamentCounterOfferDto {
 
 @Injectable()
 export class TournamentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rewards: RewardsService,
+  ) {}
 
   // Get all venues and courts belonging to the logged-in owner
   async getOwnerVenues(userId: string) {
@@ -1266,7 +1264,12 @@ export class TournamentService {
   // Simulated payment, same as normal bookings: confirming marks it paid.
   // The deadline is enforced here, so a stale countdown on the page
   // cannot pay an expired booking.
-  async payTournamentBooking(playerId: string, bookingId: string) {
+  // usePoints: take the allowed reward-points discount off the price.
+  async payTournamentBooking(
+    playerId: string,
+    bookingId: string,
+    options: { usePoints?: boolean } = {},
+  ) {
     const booking = await this.prisma.tournamentBooking.findUnique({
       where: { id: bookingId },
     });
@@ -1337,14 +1340,39 @@ export class TournamentService {
         },
       });
 
-      return tx.tournamentBooking.findUnique({
+      // Reward points: use them (optional), then earn for this booking.
+      if (options.usePoints === true) {
+        const discount = await this.rewards.redeemForPayment(tx, {
+          userId: playerId,
+          pricePKR: booking.totalPricePKR,
+          ref: { tournamentBookingId: bookingId },
+          reason: "Discount on tournament booking",
+        });
+
+        await tx.tournamentBooking.update({
+          where: { id: bookingId },
+          data: { rewardDiscountPKR: discount },
+        });
+      }
+
+      const reward = await this.rewards.awardForPaidBooking(tx, {
+        userId: playerId,
+        ref: { tournamentBookingId: bookingId },
+        kind: "TOURNAMENT",
+        reason: "Tournament booking",
+      });
+
+      const updatedBooking = await tx.tournamentBooking.findUnique({
         where: { id: bookingId },
       });
+
+      return { booking: updatedBooking, reward };
     }, TX_OPTIONS);
 
     return {
       message: "Payment successful. The tournament is booked for you.",
-      booking: confirmed,
+      booking: confirmed.booking,
+      reward: confirmed.reward,
     };
   }
 
@@ -1607,6 +1635,14 @@ export class TournamentService {
                 invitationStatus: "CANCELLED",
               },
             });
+
+            // Paid bookings lose their earned points and get used
+            // points back; affected players' tiers are recalculated.
+            for (const conflictId of conflictIds) {
+              await this.rewards.reverseForCancelledBooking(tx, {
+                bookingId: conflictId,
+              });
+            }
           }
 
           // Lock the package (only one accept can win).

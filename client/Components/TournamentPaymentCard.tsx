@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 import { payTournamentBooking } from "@/services/Tournaments";
+import UsePointsOption from "@/Components/UsePointsOption";
+import { showEarnedToast } from "@/lib/rewardToast";
 
 type Props = {
   bookingId: string;
@@ -59,6 +61,14 @@ export default function TournamentPaymentCard({
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
 
+  // Reward points discount (preview; the server decides when paying)
+  const [usePoints, setUsePoints] = useState(false);
+  const [pointsDiscount, setPointsDiscount] = useState(0);
+  const payAmount = Math.max(
+    0,
+    totalPricePKR - (usePoints ? pointsDiscount : 0)
+  );
+
   // Let the parent refresh once the window closes.
   useEffect(() => {
     if (expired) onChange?.();
@@ -70,9 +80,10 @@ export default function TournamentPaymentCard({
       setPaying(true);
       setError("");
 
-      await payTournamentBooking(bookingId);
+      const result = await payTournamentBooking(bookingId, usePoints);
 
       toast.success("Payment successful. The tournament is yours!");
+      showEarnedToast(result?.reward);
       onChange?.();
     } catch (e) {
       const message =
@@ -126,6 +137,16 @@ export default function TournamentPaymentCard({
           reserved for you.
         </p>
       ) : (
+        <>
+        <UsePointsOption
+          pricePKR={totalPricePKR}
+          checked={usePoints}
+          tone="dark"
+          onChange={(checked, discount) => {
+            setUsePoints(checked);
+            setPointsDiscount(discount);
+          }}
+        />
         <button
           type="button"
           onClick={handlePay}
@@ -134,8 +155,9 @@ export default function TournamentPaymentCard({
         >
           {paying
             ? "Processing..."
-            : `Pay Rs ${totalPricePKR.toLocaleString()}`}
+            : `Pay Rs ${payAmount.toLocaleString()}`}
         </button>
+        </>
       )}
 
       {error && <p className="text-sm text-red-300">{error}</p>}

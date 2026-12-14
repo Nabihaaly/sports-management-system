@@ -471,10 +471,14 @@ export async function getTournamentNotifications(): Promise<TournamentNotificati
   return handleResponse(response);
 }
 
-export async function payTournamentBooking(bookingId: string) {
+// usePoints: apply the allowed reward-points discount (server decides amount)
+export async function payTournamentBooking(
+  bookingId: string,
+  usePoints = false,
+) {
   const response = await fetch(
     `${API_URL}/tournament/player/bookings/${bookingId}/pay`,
-    jsonRequest("POST"),
+    jsonRequest("POST", { usePoints }),
   );
 
   return handleResponse(response);

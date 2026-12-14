@@ -25,6 +25,7 @@ import { LiveModule } from './live/live.module';
 import { TournamentController } from './tournament/tournament.controller';
 import { TournamentModule } from './tournament/tournament.module';
 import { PlayerTournamentController } from './tournament/player-tournament.controller';
+import { RewardsModule } from './rewards/rewards.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { PlayerTournamentController } from './tournament/player-tournament.contr
     ReviewsModule,
     LiveModule,
     TournamentModule,
+    RewardsModule,
   ],
   controllers: [AppController, AuthController, FriendController, MatchwithPlayersController, TournamentController, PlayerTournamentController],
   providers: [AppService, AuthapiService, FriendService],

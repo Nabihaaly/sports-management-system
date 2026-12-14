@@ -37,6 +37,9 @@ model User {
 
   tournamentBookings TournamentBooking[]
 
+  rewardAccount      PlayerReward?
+  rewardTransactions RewardTransaction[]
+
   @@unique([email])
   @@map("user")
 }
@@ -280,6 +283,10 @@ model Booking {
 
   status        BookingStatus @default(PENDING)
 
+  // Single bookings: Rs taken off totalPricePKR with reward points
+  // (owner still earns totalPricePKR)
+  rewardDiscountPKR Int @default(0)
+
   bookingType         BookingType        @default(SINGLE)
   splitStatus         SplitBookingStatus?
   invitationExpiresAt DateTime?
@@ -308,6 +315,9 @@ model BookingParticipant {
   invitationStatus BookingInvitationStatus @default(PENDING)
 
   amountPKR Int
+
+  // Rs this participant took off their share with reward points
+  rewardDiscountPKR Int @default(0)
 
   paymentStatus ParticipantPaymentStatus @default(PENDING)
   paidAt        DateTime?
@@ -507,6 +517,9 @@ model TournamentBooking {
   paymentExpiresAt DateTime?
   paidAt           DateTime?
 
+  // Rs taken off totalPricePKR with reward points
+  rewardDiscountPKR Int @default(0)
+
   bookedAt DateTime @default(now())
 
   createdAt DateTime @default(now())
@@ -562,4 +575,63 @@ model TournamentCounterOffer {
 
   @@index([tournamentPackageId, status])
   @@index([playerId])
+}
+
+// ---------- Rewards ----------
+
+enum RewardTier {
+  BRONZE
+  SILVER
+  GOLD
+}
+
+enum RewardTransactionType {
+  EARNED   // points for a paid booking
+  REDEEMED // points used as a discount
+  REVERSED // earned points taken back (booking cancelled after payment)
+  REFUNDED // used points returned (booking cancelled after payment)
+  TIER_UP
+  TIER_DOWN
+}
+
+// One per player: current balance and last known tier.
+// The balance always equals the sum of the player's RewardTransaction points.
+model PlayerReward {
+  userId  String     @id
+  balance Int        @default(0)
+  tier    RewardTier @default(BRONZE)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Points history ("bank statement"). Every balance change is one row.
+model RewardTransaction {
+  id     String                @id @default(cuid())
+  userId String
+  type   RewardTransactionType
+  // Signed: positive adds to the balance, negative takes away, 0 for tier changes
+  points Int
+  reason String
+
+  // The booking this row is about (one of them, or none for tier changes)
+  bookingId           String?
+  tournamentBookingId String?
+
+  // New tier for TIER_UP / TIER_DOWN
+  tier RewardTier?
+
+  // When the player read the bell notice (EARNED / TIER_UP)
+  seenAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  // A booking can earn / use / reverse / refund only once per player
+  @@unique([userId, type, bookingId])
+  @@unique([userId, type, tournamentBookingId])
+  @@index([userId, createdAt])
 }

@@ -11,6 +11,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import MultiCheckout from "@/Components/MultiCheckout";
+import UsePointsOption from "@/Components/UsePointsOption";
+import { showEarnedToast } from "@/lib/rewardToast";
 
 const CheckoutContent = () => {
   const bookingId = useSearchParams().get("bookingId");
@@ -18,6 +20,10 @@ const CheckoutContent = () => {
   const [booking, setBooking] = useState<any>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Reward points discount (preview; the server decides when paying)
+  const [usePoints, setUsePoints] = useState(false);
+  const [pointsDiscount, setPointsDiscount] = useState(0);
 
   useEffect(() => {
     if (!bookingId) return;
@@ -34,13 +40,15 @@ const CheckoutContent = () => {
 
       if (booking.bookingType === "SPLIT") {
         // Record this participant's payment
-        await confirmSplitPayment(booking.id);
+        const result = await confirmSplitPayment(booking.id, usePoints);
+        showEarnedToast(result?.reward);
 
         // Fetch the complete updated booking again
         const updatedBooking = await getBooking(booking.id);
         setBooking(updatedBooking);
       } else {
-        const updatedBooking = await confirmBooking(booking.id);
+        const updatedBooking = await confirmBooking(booking.id, usePoints);
+        showEarnedToast(updatedBooking?.reward);
         setBooking(updatedBooking);
       }
     } catch (e: any) {
@@ -77,6 +85,33 @@ const CheckoutContent = () => {
   const isSplit = booking.bookingType === "SPLIT";
   const amountLabel = isSplit ? "Your share" : "Total";
   const amountText = `Rs ${Number(amount ?? 0).toLocaleString()}`;
+
+  // Discount already applied (after payment) or chosen now (before payment)
+  const paidDiscount = isSplit
+    ? booking.currentParticipant?.rewardDiscountPKR ?? 0
+    : booking.rewardDiscountPKR ?? 0;
+  const chosenDiscount = usePoints ? pointsDiscount : 0;
+  const payNowText = `Rs ${Math.max(
+    0,
+    Number(amount ?? 0) - chosenDiscount
+  ).toLocaleString()}`;
+  const paidText = `Rs ${Math.max(
+    0,
+    Number(amount ?? 0) - paidDiscount
+  ).toLocaleString()}`;
+
+  const pointsOption = (
+    <div className="mt-6">
+      <UsePointsOption
+        pricePKR={Number(amount ?? 0)}
+        checked={usePoints}
+        onChange={(checked, discount) => {
+          setUsePoints(checked);
+          setPointsDiscount(discount);
+        }}
+      />
+    </div>
+  );
 
   const participants: any[] = Array.isArray(booking.participants)
     ? booking.participants
@@ -129,12 +164,21 @@ const CheckoutContent = () => {
             {booking.bookingDate} · {booking.startTime} - {booking.endTime}
           </p>
 
+          {paidDiscount > 0 && (
+            <div className="mt-4 flex items-center justify-between border-t border-line pt-4 text-sm">
+              <span className="text-muted">Reward points discount</span>
+              <span className="font-semibold text-forest">
+                − Rs {paidDiscount.toLocaleString()}
+              </span>
+            </div>
+          )}
+
           <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
             <span className="text-sm text-muted">
               {isSplit ? "Your share paid" : "Total paid"}
             </span>
             <span className="font-heading text-xl font-black text-ink">
-              {amountText}
+              {paidText}
             </span>
           </div>
         </div>
@@ -261,6 +305,8 @@ const CheckoutContent = () => {
           </div>
         ) : (
           <>
+            {pointsOption}
+
             <p className="mt-6 text-sm text-muted">
               You have 20 minutes to complete your split booking payment.
             </p>
@@ -271,12 +317,14 @@ const CheckoutContent = () => {
               disabled={loading}
               className="btn-primary mt-3 w-full"
             >
-              {loading ? "Processing..." : `Pay ${amountText}`}
+              {loading ? "Processing..." : `Pay ${payNowText}`}
             </button>
           </>
         )
       ) : (
         <>
+          {pointsOption}
+
           <p className="mt-6 text-sm text-muted">
             Your slot is held for 10 minutes.
           </p>
@@ -287,7 +335,11 @@ const CheckoutContent = () => {
             disabled={loading}
             className="btn-primary mt-3 w-full"
           >
-            {loading ? "Processing..." : "Confirm booking"}
+            {loading
+              ? "Processing..."
+              : chosenDiscount > 0
+                ? `Confirm & pay ${payNowText}`
+                : "Confirm booking"}
           </button>
         </>
       )}

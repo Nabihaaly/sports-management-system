@@ -87,9 +87,11 @@ export function getBooking(id: string) {
   return request(`/player/bookings/${id}`);
 }
 
-export function confirmBooking(id: string) {
+// usePoints: apply the allowed reward-points discount (server decides amount)
+export function confirmBooking(id: string, usePoints = false) {
   return request(`/player/bookings/${id}/confirm`, {
     method: "POST",
+    body: JSON.stringify({ usePoints }),
   });
 }
 
@@ -123,9 +125,10 @@ export function declineSplitInvitation(bookingId: string) {
 
 // Record a participant's payment confirmation.
 // This is a development placeholder, not a real payment gateway.
-export function confirmSplitPayment(bookingId: string) {
+export function confirmSplitPayment(bookingId: string, usePoints = false) {
   return request(`/player/bookings/${bookingId}/pay`, {
     method: "POST",
+    body: JSON.stringify({ usePoints }),
   });
 }
 

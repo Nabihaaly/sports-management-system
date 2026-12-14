@@ -25,6 +25,11 @@ import {
   markTournamentNotificationsSeen,
   TournamentNotifications,
 } from "../services/Tournaments";
+import {
+  getRewardNotifications,
+  markRewardNotificationsSeen,
+  RewardNotice,
+} from "../services/rewards";
 
 const EMPTY_TOURNAMENT_NOTICES: TournamentNotifications = {
   awaitingPayment: [],
@@ -75,6 +80,11 @@ export default function PlayersNotifications() {
   const readNoticeIds = useRef<Set<string>>(new Set());
   const isOpenRef = useRef(false);
 
+  // Reward notices ("You earned 15 points", "You reached Silver level").
+  // Same rule: shown for 24 hours or until read in the open dropdown.
+  const [rewardNotices, setRewardNotices] = useState<RewardNotice[]>([]);
+  const readRewardIds = useRef<Set<string>>(new Set());
+
   const [loading, setLoading] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -102,11 +112,28 @@ export default function PlayersNotifications() {
     }
   };
 
+  // Loaded on its own (runs after the tournament notices, so the two
+  // never compete for a database connection).
+  const loadRewardNotices = async (markAsRead = false) => {
+    try {
+      const { notices } = await getRewardNotifications();
+      setRewardNotices(notices);
+
+      if (markAsRead && notices.length > 0) {
+        const ids = notices.map((notice) => notice.id);
+        ids.forEach((id) => readRewardIds.current.add(id));
+        await markRewardNotificationsSeen(ids);
+      }
+    } catch (err) {
+      console.error("Error loading reward notifications:", err);
+    }
+  };
+
   const loadNotifications = async () => {
     setLoading(true);
     setError("");
 
-    loadTournamentNotices(true);
+    loadTournamentNotices(true).then(() => loadRewardNotices(true));
 
     try {
       const [friendResult, invitationResult] = await Promise.all([
@@ -158,10 +185,12 @@ export default function PlayersNotifications() {
   // Load tournament notices on mount (and every minute) so the bell's
   // count includes them even before the dropdown is opened.
   useEffect(() => {
-    loadTournamentNotices();
+    loadTournamentNotices().then(() => loadRewardNotices());
     const timer = setInterval(() => {
       // Don't swap the list while the player is reading it.
-      if (!isOpenRef.current) loadTournamentNotices();
+      if (!isOpenRef.current) {
+        loadTournamentNotices().then(() => loadRewardNotices());
+      }
     }, 60000);
     return () => clearInterval(timer);
   }, []);
@@ -178,6 +207,12 @@ export default function PlayersNotifications() {
         expired: previous.expired.filter((n) => !read.has(n.offerId)),
       }));
       readNoticeIds.current = new Set();
+    }
+
+    if (!isOpen && readRewardIds.current.size > 0) {
+      const read = readRewardIds.current;
+      setRewardNotices((previous) => previous.filter((n) => !read.has(n.id)));
+      readRewardIds.current = new Set();
     }
   }, [isOpen]);
 
@@ -273,7 +308,8 @@ export default function PlayersNotifications() {
     friendRequests.length +
     splitInvitations.length +
     liveFriends.length +
-    tournamentNoticeCount;
+    tournamentNoticeCount +
+    rewardNotices.length;
 
   return (
     <div className="relative">
@@ -373,6 +409,55 @@ export default function PlayersNotifications() {
                           </span>
                         </span>
                         <span className="shrink-0 text-xs font-semibold text-lime">Watch</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* REWARDS */}
+              {rewardNotices.length > 0 && (
+                <div className="mb-5">
+                  <h4 className="label">Rewards</h4>
+
+                  <div className="space-y-3">
+                    {rewardNotices.map((notice) => (
+                      <Link
+                        key={`reward-${notice.id}`}
+                        href="/player/rewards"
+                        onClick={() => setIsOpen(false)}
+                        className={`block rounded-2xl p-3 transition ${
+                          notice.type === "TIER_UP"
+                            ? "bg-forest text-white hover:opacity-95"
+                            : "bg-mist/60 hover:bg-mist"
+                        }`}
+                      >
+                        {notice.type === "TIER_UP" ? (
+                          <p className="text-sm">
+                            🏆{" "}
+                            <span className="font-semibold text-lime">
+                              You reached {notice.tierLabel} level!
+                            </span>
+                          </p>
+                        ) : (
+                          <p className="text-sm text-ink">
+                            ⭐ You earned{" "}
+                            <span className="font-semibold">
+                              {notice.points} points
+                            </span>
+                          </p>
+                        )}
+                        <p
+                          className={`mt-1 text-xs ${
+                            notice.type === "TIER_UP"
+                              ? "text-white/70"
+                              : "text-muted"
+                          }`}
+                        >
+                          {notice.type === "TIER_UP"
+                            ? "You now earn more points per booking."
+                            : `For your ${notice.reason.toLowerCase()}`}
+                        </p>
                       </Link>
                     ))}
                   </div>
@@ -616,7 +701,8 @@ export default function PlayersNotifications() {
               {friendRequests.length === 0 &&
                 splitInvitations.length === 0 &&
                 liveFriends.length === 0 &&
-                tournamentNoticeCount === 0 && (
+                tournamentNoticeCount === 0 &&
+                rewardNotices.length === 0 && (
                   <div className="rounded-2xl border border-dashed border-line p-6 text-center">
                     <p className="font-heading text-base font-black uppercase tracking-tight text-ink">
                       All caught up

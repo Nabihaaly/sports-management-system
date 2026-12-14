@@ -5,6 +5,12 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { confirmBooking, getBooking } from "@/services/playerDashboard";
 import { format12h, shortDate } from "@/lib/dates";
+import { showEarnedToast } from "@/lib/rewardToast";
+import {
+  getMyRewards,
+  MyRewards,
+  previewRedeemablePoints,
+} from "@/services/rewards";
 
 type Held = {
   id: string;
@@ -28,6 +34,14 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
+
+  // Reward points: preview per slot; the server decides each one at payment
+  const [rewards, setRewards] = useState<MyRewards | null>(null);
+  const [usePoints, setUsePoints] = useState(false);
+
+  useEffect(() => {
+    getMyRewards().then(setRewards).catch(() => setRewards(null));
+  }, []);
 
   const load = useCallback(async () => {
     const results = await Promise.allSettled(ids.map((id) => getBooking(id)));
@@ -53,6 +67,23 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
   const payable = rows.filter((r) => r.booking?.status === "PENDING" && !r.booking.isHoldExpired);
   const confirmed = rows.filter((r) => r.booking?.status === "CONFIRMED");
   const total = payable.reduce((sum, r) => sum + (r.booking?.totalPricePKR ?? 0), 0);
+
+  // Points go slot by slot while the balance allows (min 100 each time,
+  // at most 20% of each slot's price).
+  const pointsPlan: Record<string, number> = {};
+  if (rewards) {
+    let balance = rewards.balance;
+    for (const r of payable) {
+      const points = previewRedeemablePoints(balance, r.booking?.totalPricePKR ?? 0, rewards.rules);
+      if (points > 0) {
+        pointsPlan[r.id] = points;
+        balance -= points;
+      }
+    }
+  }
+  const plannedPoints = Object.values(pointsPlan).reduce((a, b) => a + b, 0);
+  const plannedDiscount = rewards ? plannedPoints * rewards.rules.pointValuePKR : 0;
+  const payTotal = total - (usePoints ? plannedDiscount : 0);
   const allDone = rows.length > 0 && confirmed.length === rows.length;
 
   const confirmAll = async () => {
@@ -60,7 +91,8 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
     let failed = 0;
     for (const r of payable) {
       try {
-        await confirmBooking(r.id);
+        const result = await confirmBooking(r.id, usePoints && Boolean(pointsPlan[r.id]));
+        showEarnedToast(result?.reward);
       } catch {
         failed += 1;
       }
@@ -168,9 +200,28 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
               Total · {payable.length} slot{payable.length === 1 ? "" : "s"}
             </p>
             <p className="font-heading text-3xl font-black leading-none text-ink">
-              Rs {total.toLocaleString()}
+              Rs {payTotal.toLocaleString()}
             </p>
           </div>
+          {rewards && plannedPoints > 0 && (
+            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-mist/40 p-3">
+              <input
+                type="checkbox"
+                checked={usePoints}
+                onChange={(e) => setUsePoints(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-forest"
+              />
+              <span className="text-sm">
+                <span className="font-semibold text-ink">
+                  Use {plannedPoints} points: Rs {plannedDiscount.toLocaleString()} off
+                </span>
+                <span className="block text-xs text-muted">
+                  You have {rewards.balance} points. Points can cover up to{" "}
+                  {rewards.rules.maxDiscountPercent}% of each slot.
+                </span>
+              </span>
+            </label>
+          )}
           <button type="button" onClick={confirmAll} disabled={confirming} className="btn-primary mt-4 w-full">
             {confirming
               ? "Processing..."
