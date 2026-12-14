@@ -16,10 +16,29 @@ export class PlayerProfileService {
   constructor(private prisma: PrismaService,
     private storage: StorageService) {}
 
+  // Areas a player can choose in their profile
+  async getAreas() {
+    const areas = await this.prisma.area.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        latitude: true,
+        longitude: true,
+      },
+    });
+
+    return { areas };
+  }
+
   // Get logged-in player's profile
   async getProfile(userId: string) {
     const profile = await this.prisma.playerProfile.findUnique({
       where: { userId },
+      include: {
+        area: { select: { id: true, name: true } },
+      },
     });
 
     // null means profile has not been created yet
@@ -74,6 +93,8 @@ export class PlayerProfileService {
     // Get required fields from new data or existing profile
     const displayName = dto.displayName ?? existing?.displayName;
     const city = dto.city ?? existing?.city;
+    const skillLevel = dto.skillLevel ?? existing?.skillLevel;
+    const areaId = dto.areaId?.trim() || existing?.areaId;
 
     // Require display name and city
     if (!displayName?.trim() || !city?.trim()) {
@@ -82,8 +103,26 @@ export class PlayerProfileService {
       );
     }
 
+    // Skill level and area are mandatory
+    if (!skillLevel) {
+      throw new BadRequestException('Please select your skill level.');
+    }
+
+    if (!areaId) {
+      throw new BadRequestException('Please select your area.');
+    }
+
+    const area = await this.prisma.area.findFirst({
+      where: { id: areaId, isActive: true },
+      select: { id: true },
+    });
+
+    if (!area) {
+      throw new BadRequestException('Please select a valid area.');
+    }
+
     const isProfileComplete = Boolean(
-      displayName.trim() && city.trim(),
+      displayName.trim() && city.trim() && skillLevel && areaId,
     );
 
     const profile = await this.prisma.playerProfile.upsert({
@@ -95,7 +134,8 @@ export class PlayerProfileService {
         city: city.trim(),
         bio: dto.bio,
         profilePicture: dto.profilePicture,
-        skillLevel: dto.skillLevel,
+        skillLevel,
+        areaId,
         availableForMatching: dto.availableForMatching ?? false,
         preferredSports: dto.preferredSports ?? [],
         isProfileComplete,
@@ -105,7 +145,12 @@ export class PlayerProfileService {
         ...dto,
         displayName: displayName.trim(),
         city: city.trim(),
+        skillLevel,
+        areaId,
         isProfileComplete,
+      },
+      include: {
+        area: { select: { id: true, name: true } },
       },
     });
 
@@ -183,6 +228,7 @@ async getPublicProfile(profileId: string) {
       skillLevel: true,
       preferredSports: true,
       availableForMatching: true,
+      area: { select: { id: true, name: true } },
     },
   });
 

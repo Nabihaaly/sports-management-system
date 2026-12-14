@@ -5,6 +5,13 @@ export type SkillLevel =
   | "ADVANCED"
   | "PRO";
 
+export interface Area {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface PlayerProfile {
   id: string;
   userId: string;
@@ -13,6 +20,8 @@ export interface PlayerProfile {
   profilePicture: string | null;
   city: string;
   skillLevel: SkillLevel | null;
+  areaId: string | null;
+  area?: { id: string; name: string } | null;
   availableForMatching: boolean;
   preferredSports: string[];
   isProfileComplete: boolean;
@@ -29,10 +38,26 @@ export interface PlayerSearchResult {
 }
 
 export type UpdateProfileInput = Partial<
-  Omit<PlayerProfile, "id" | "userId" | "isProfileComplete">
+  Omit<PlayerProfile, "id" | "userId" | "isProfileComplete" | "area">
 >;
 
 const BASE = "http://localhost:3001/player-profile";
+
+// All areas for the profile dropdown
+export async function getAreas(): Promise<{ areas: Area[] }> {
+  const response = await fetch(`${BASE}/areas`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data?.message || "Failed to load areas");
+  }
+
+  return data;
+}
 
 // Get logged-in player's own profile
 export async function getProfile(): Promise<{

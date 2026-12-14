@@ -37,9 +37,13 @@ export class PlayerTournamentController {
 
   @Get("available/:id")
   async getAvailableTournamentPackage(
+    @Session() session: any,
     @Param("id") id: string,
   ) {
-    return this.tournamentService.getAvailableTournamentPackage(id);
+    return this.tournamentService.getAvailableTournamentPackage(
+      session.user.id,
+      id,
+    );
   }
 
   @Post("available/:id/counter-offer")
@@ -52,6 +56,44 @@ export class PlayerTournamentController {
       session.user.id,
       id,
       body,
+    );
+  }
+
+  // "My Tournament Offers"
+  @Get("offers")
+  async getMyOffers(@Session() session: any) {
+    return this.tournamentService.getPlayerOffers(session.user.id);
+  }
+
+  // Tournament notices for the notification bell
+  @Get("notifications")
+  async getNotifications(@Session() session: any) {
+    return this.tournamentService.getPlayerNotifications(
+      session.user.id,
+    );
+  }
+
+  // Mark rejected/expired notices as read: { offerIds: string[] }
+  @Post("notifications/seen")
+  async markNotificationsSeen(
+    @Session() session: any,
+    @Body() body: { offerIds?: string[] },
+  ) {
+    return this.tournamentService.markNotificationsSeen(
+      session.user.id,
+      body?.offerIds,
+    );
+  }
+
+  // Simulated payment for an accepted offer (1-hour deadline)
+  @Post("bookings/:id/pay")
+  async payTournamentBooking(
+    @Session() session: any,
+    @Param("id") id: string,
+  ) {
+    return this.tournamentService.payTournamentBooking(
+      session.user.id,
+      id,
     );
   }
 }

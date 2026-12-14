@@ -62,6 +62,35 @@ export class TournamentController {
     );
   }
 
+  // All counter-offers received on this owner's packages
+  @Get("owner/offers")
+  async getOwnerCounterOffers(@Req() req: any) {
+    return this.tournamentService.getOwnerCounterOffers(req.user.id);
+  }
+
+  // Accept an offer. Send { overrideBookingIds } only after the owner
+  // confirmed the conflict dialog.
+  @Post("owner/offers/:id/accept")
+  async acceptCounterOffer(
+    @Req() req: any,
+    @Param("id") id: string,
+    @Body() body: { overrideBookingIds?: string[] },
+  ) {
+    return this.tournamentService.acceptCounterOffer(
+      req.user.id,
+      id,
+      body ?? {},
+    );
+  }
+
+  @Post("owner/offers/:id/reject")
+  async rejectCounterOffer(
+    @Req() req: any,
+    @Param("id") id: string,
+  ) {
+    return this.tournamentService.rejectCounterOffer(req.user.id, id);
+  }
+
   // Update an existing package
   @Patch(":id")
   async updateTournamentPackage(

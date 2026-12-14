@@ -27,9 +27,15 @@ export class UpdateProfileDto {
   @IsString()
   city?: string;
 
+  // Skill level and area are required to save a profile; checked in the
+  // service so a partial update can rely on the saved values.
   @IsOptional()
   @IsEnum(SkillLevel)
   skillLevel?: SkillLevel;
+
+  @IsOptional()
+  @IsString()
+  areaId?: string;
 
   @IsOptional()
   @IsBoolean()

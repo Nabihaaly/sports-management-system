@@ -6,6 +6,8 @@ import toast from "react-hot-toast";
 import RequireRole from "@/Components/RequireRole";
 import FriendsList from "@/Components/FriendsList";
 import {
+  Area,
+  getAreas,
   getProfile,
   updateProfile,
   uploadProfilePicture,
@@ -34,6 +36,7 @@ type ProfileForm = {
   displayName: string;
   city: string;
   skillLevel: SkillLevel | "";
+  areaId: string;
   availableForMatching: boolean;
   bio: string;
   preferredSports: string[];
@@ -43,14 +46,28 @@ const emptyForm: ProfileForm = {
   displayName: "",
   city: "",
   skillLevel: "",
+  areaId: "",
   availableForMatching: false,
   bio: "",
   preferredSports: [],
 };
 
+const profileToForm = (profile: PlayerProfile): ProfileForm => ({
+  displayName: profile.displayName ?? "",
+  city: profile.city ?? "",
+  skillLevel: profile.skillLevel ?? "",
+  areaId: profile.areaId ?? "",
+  availableForMatching: profile.availableForMatching ?? false,
+  bio: profile.bio ?? "",
+  preferredSports: profile.preferredSports ?? [],
+});
+
 const Page = () => {
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const [form, setForm] = useState<ProfileForm>(emptyForm);
+
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [areasError, setAreasError] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -61,20 +78,21 @@ const Page = () => {
 
   // Fetch logged-in player's profile
   useEffect(() => {
+    getAreas()
+      .then(({ areas }) => setAreas(areas))
+      .catch(() => setAreasError("Could not load areas. Please refresh."));
+
     getProfile()
       .then(({ profile }) => {
         setProfile(profile);
 
         if (profile) {
-          setForm({
-            displayName: profile.displayName ?? "",
-            city: profile.city ?? "",
-            skillLevel: profile.skillLevel ?? "",
-            availableForMatching:
-              profile.availableForMatching ?? false,
-            bio: profile.bio ?? "",
-            preferredSports: profile.preferredSports ?? [],
-          });
+          setForm(profileToForm(profile));
+
+          // Older profiles without skill level/area must complete them.
+          if (!profile.skillLevel || !profile.areaId) {
+            setEditing(true);
+          }
         } else {
           // If the player skipped setup, allow them to create it here.
           setEditing(true);
@@ -101,15 +119,7 @@ const Page = () => {
 
   const handleCancel = () => {
     if (profile) {
-      setForm({
-        displayName: profile.displayName ?? "",
-        city: profile.city ?? "",
-        skillLevel: profile.skillLevel ?? "",
-        availableForMatching:
-          profile.availableForMatching ?? false,
-        bio: profile.bio ?? "",
-        preferredSports: profile.preferredSports ?? [],
-      });
+      setForm(profileToForm(profile));
     } else {
       setForm(emptyForm);
     }
@@ -161,6 +171,16 @@ const Page = () => {
       return;
     }
 
+    if (!form.skillLevel) {
+      setError("Please select your skill level.");
+      return;
+    }
+
+    if (!form.areaId) {
+      setError("Please select your area.");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -169,10 +189,8 @@ const Page = () => {
         city: form.city.trim(),
         availableForMatching: form.availableForMatching,
         preferredSports: form.preferredSports,
-
-        ...(form.skillLevel && {
-          skillLevel: form.skillLevel,
-        }),
+        skillLevel: form.skillLevel,
+        areaId: form.areaId,
 
         ...(form.bio.trim() && {
           bio: form.bio.trim(),
@@ -184,15 +202,7 @@ const Page = () => {
 
       setProfile(response.profile);
 
-      setForm({
-        displayName: response.profile.displayName ?? "",
-        city: response.profile.city ?? "",
-        skillLevel: response.profile.skillLevel ?? "",
-        availableForMatching:
-          response.profile.availableForMatching ?? false,
-        bio: response.profile.bio ?? "",
-        preferredSports: response.profile.preferredSports ?? [],
-      });
+      setForm(profileToForm(response.profile));
 
       setEditing(false);
       toast.success("Profile updated successfully!");
@@ -301,7 +311,7 @@ const Page = () => {
 
               <div>
                 <label className="label" htmlFor="profile-skillLevel">
-                  Skill level
+                  Skill level *
                 </label>
 
                 <select
@@ -313,6 +323,7 @@ const Page = () => {
                       skillLevel: e.target.value as SkillLevel | "",
                     }))
                   }
+                  required
                   className="input"
                 >
                   <option value="">Select skill level</option>
@@ -323,6 +334,42 @@ const Page = () => {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label className="label" htmlFor="profile-areaId">
+                  Area *
+                </label>
+
+                <select
+                  id="profile-areaId"
+                  value={form.areaId}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      areaId: e.target.value,
+                    }))
+                  }
+                  required
+                  disabled={areas.length === 0}
+                  className="input"
+                >
+                  <option value="">
+                    {areas.length === 0 && !areasError
+                      ? "Loading areas..."
+                      : "Select your area"}
+                  </option>
+
+                  {areas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </select>
+
+                {areasError && (
+                  <p className="mt-1 text-xs text-danger">{areasError}</p>
+                )}
               </div>
 
               <div>
@@ -511,6 +558,9 @@ const Page = () => {
                   <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
                     {profile?.city && (
                       <span className="chip">{profile.city}</span>
+                    )}
+                    {profile?.area?.name && (
+                      <span className="chip">{profile.area.name}</span>
                     )}
                     {profile?.skillLevel && (
                       <span className="chip-active">{profile.skillLevel}</span>

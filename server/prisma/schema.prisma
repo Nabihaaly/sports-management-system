@@ -152,11 +152,31 @@ model PlayerProfile {
   bio                  String?
   profilePicture       String?
   skillLevel           SkillLevel?
+  // Required when a player saves their profile (enforced by the API;
+  // nullable only so profiles created before areas existed stay valid)
+  areaId               String?
+  area                 Area?      @relation(fields: [areaId], references: [id], onDelete: SetNull)
   availableForMatching Boolean    @default(false)
   preferredSports      String[]   @default([])
   isProfileComplete    Boolean    @default(false)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([areaId])
+}
+
+// Karachi areas players choose from in their profile (seeded by migration)
+model Area {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  latitude  Float
+  longitude Float
+  isActive  Boolean @default(true)
+
+  playerProfiles PlayerProfile[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -394,12 +414,16 @@ model LiveStream {
 // ---------- Tournament packages (Amna) ----------
 enum TournamentPackageStatus {
   AVAILABLE
+  // An owner accepted a counter-offer and the player has 1 hour to pay.
+  LOCKED
   BOOKED
   CANCELLED
 }
 
 enum TournamentBookingStatus {
   PENDING
+  // Created when an owner accepts a counter-offer; waits for payment.
+  PENDING_PAYMENT
   CONFIRMED
   CANCELLED
 }
@@ -472,6 +496,17 @@ model TournamentBooking {
   // Price snapshot at booking time
   totalPricePKR Int
 
+  // The counter-offer this booking was created from (one booking per offer)
+  counterOfferId String? @unique
+
+  // Agreed tournament time (may differ from the package's listed time)
+  startTime String?
+  endTime   String?
+
+  // The player must pay before this time, otherwise the booking expires
+  paymentExpiresAt DateTime?
+  paidAt           DateTime?
+
   bookedAt DateTime @default(now())
 
   createdAt DateTime @default(now())
@@ -481,14 +516,19 @@ model TournamentBooking {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  counterOffer TournamentCounterOffer? @relation(fields: [counterOfferId], references: [id], onDelete: SetNull)
+
   @@index([tournamentPackageId, status])
   @@index([userId])
+  @@index([status, paymentExpiresAt])
 }
 
 enum TournamentCounterOfferStatus {
   PENDING
   ACCEPTED
   REJECTED
+  // Accepted, but the player did not pay within the deadline.
+  EXPIRED
 }
 
 model TournamentCounterOffer {
@@ -507,9 +547,15 @@ model TournamentCounterOffer {
 
   respondedAt DateTime?
 
+  // When the player read the rejected/expired notice in the notification
+  // bell. Read notices are no longer shown.
+  playerSeenAt DateTime?
+
   tournamentPackage TournamentPackage @relation(fields: [tournamentPackageId],references: [id], onDelete: Cascade )
 
   player User @relation(fields: [playerId], references: [id],onDelete: Cascade )
+
+  booking TournamentBooking?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import {
+  Area,
+  getAreas,
   getProfile,
   updateProfile,
   uploadProfilePicture,
@@ -36,6 +38,7 @@ const Page = () => {
     displayName: "",
     city: "",
     skillLevel: "" as SkillLevel | "",
+    areaId: "",
     availableForMatching: false,
     bio: "",
     preferredSports: [] as string[],
@@ -46,6 +49,9 @@ const Page = () => {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [areasError, setAreasError] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -53,6 +59,14 @@ const Page = () => {
   // Prefill existing profile
   useEffect(() => {
     let cancelled = false;
+
+    getAreas()
+      .then(({ areas }) => {
+        if (!cancelled) setAreas(areas);
+      })
+      .catch(() => {
+        if (!cancelled) setAreasError("Could not load areas. Please refresh.");
+      });
 
     getProfile()
       .then(({ profile }) => {
@@ -62,6 +76,7 @@ const Page = () => {
           displayName: profile.displayName ?? "",
           city: profile.city ?? "",
           skillLevel: profile.skillLevel ?? "",
+          areaId: profile.areaId ?? "",
           availableForMatching: profile.availableForMatching ?? false,
           bio: profile.bio ?? "",
           preferredSports: profile.preferredSports ?? [],
@@ -124,6 +139,16 @@ const Page = () => {
       return;
     }
 
+    if (!form.skillLevel) {
+      setError("Please select your skill level.");
+      return;
+    }
+
+    if (!form.areaId) {
+      setError("Please select your area.");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -132,7 +157,8 @@ const Page = () => {
         city: form.city.trim(),
         availableForMatching: form.availableForMatching,
         preferredSports: form.preferredSports,
-        ...(form.skillLevel && { skillLevel: form.skillLevel }),
+        skillLevel: form.skillLevel,
+        areaId: form.areaId,
         ...(form.bio.trim() && { bio: form.bio.trim() }),
       };
 
@@ -261,21 +287,53 @@ const Page = () => {
               </div>
 
               <div>
-                <label className="label" htmlFor="onboarding-skillLevel">Skill level</label>
+                <label className="label" htmlFor="onboarding-skillLevel">
+                  Skill level <span className="text-danger">*</span>
+                </label>
                 <select
                   id="onboarding-skillLevel"
                   name="skillLevel"
                   value={form.skillLevel}
                   onChange={handleChange}
+                  required
                   className="input"
                 >
-                  <option value="">Select</option>
+                  <option value="">Select your skill level</option>
                   {SKILL_LEVELS.map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label className="label" htmlFor="onboarding-areaId">
+                  Area <span className="text-danger">*</span>
+                </label>
+                <select
+                  id="onboarding-areaId"
+                  name="areaId"
+                  value={form.areaId}
+                  onChange={handleChange}
+                  required
+                  disabled={areas.length === 0}
+                  className="input"
+                >
+                  <option value="">
+                    {areas.length === 0 && !areasError
+                      ? "Loading areas..."
+                      : "Select your area"}
+                  </option>
+                  {areas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </select>
+                {areasError && (
+                  <p className="mt-1 text-xs text-danger">{areasError}</p>
+                )}
               </div>
 
               {/* Available for matching */}

@@ -96,9 +96,18 @@ export default function PlayerTournamentsPage() {
               </p>
             </div>
 
-            <div className="chip self-start">
-              {packages.length} Available{" "}
-              {packages.length === 1 ? "Tournament" : "Tournaments"}
+            <div className="flex flex-wrap items-center gap-2 self-start">
+              <div className="chip">
+                {packages.length} Available{" "}
+                {packages.length === 1 ? "Tournament" : "Tournaments"}
+              </div>
+
+              <Link
+                href="/player/tournaments/offers"
+                className="btn-outline"
+              >
+                My tournament offers
+              </Link>
             </div>
           </div>
         </div>
@@ -131,7 +140,7 @@ export default function PlayerTournamentsPage() {
             </h2>
 
             <p className="text-ink/60 mt-3 max-w-md mx-auto">
-              There are currently no available tournament packages.
+              There are no upcoming tournament packages right now.
               Please check again later.
             </p>
           </div>

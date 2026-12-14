@@ -7,6 +7,7 @@ import {
 } from "@/services/Tournaments";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { todayISO } from "@/lib/dates";
 
 const Page = () => {
   const [packages, setPackages] = useState<
@@ -38,6 +39,11 @@ const Page = () => {
     loadPackages();
   }, []);
 
+  const totalPendingOffers = packages.reduce(
+    (sum, item) => sum + (item.pendingOfferCount ?? 0),
+    0
+  );
+
   return (
     <RequireRole role="OWNER">
       <div className="page space-y-8">
@@ -61,6 +67,18 @@ const Page = () => {
               className="btn-ghost"
             >
               ← Dashboard
+            </Link>
+
+            <Link
+              href="/tournaments/offers"
+              className="btn-outline"
+            >
+              Counter-offers
+              {totalPendingOffers > 0 && (
+                <span className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-lime px-1 text-[11px] font-bold text-ink">
+                  {totalPendingOffers}
+                </span>
+              )}
             </Link>
 
             <Link
@@ -123,7 +141,13 @@ const Page = () => {
         {/* Tournament packages */}
         {!loading && !error && packages.length > 0 && (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {packages.map((item) => (
+            {packages.map((item) => {
+              // Past AVAILABLE packages are hidden from players.
+              const isPast =
+                item.status === "AVAILABLE" &&
+                item.tournamentDate.slice(0, 10) < todayISO();
+
+              return (
               <section
                 key={item.id}
                 className="card flex flex-col gap-4 p-5"
@@ -141,16 +165,31 @@ const Page = () => {
 
                   <span
                     className={
-                      item.status === "AVAILABLE"
+                      isPast
+                        ? "badge-danger"
+                        : item.status === "AVAILABLE"
                         ? "badge-success"
-                        : item.status === "BOOKED"
+                        : item.status === "BOOKED" ||
+                            item.status === "LOCKED"
                           ? "badge-warning"
                           : "badge-danger"
                     }
                   >
-                    {item.status}
+                    {isPast
+                      ? "PAST"
+                      : item.status === "LOCKED"
+                        ? "AWAITING PAYMENT"
+                        : item.status}
                   </span>
                 </div>
+
+                {isPast && (
+                  <p className="rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">
+                    Past date: players can no longer see this package or
+                    send offers. Edit the date to list it again.
+                  </p>
+                )}
+
 
                 {item.description && (
                   <p className="line-clamp-3 text-sm text-muted">
@@ -190,6 +229,16 @@ const Page = () => {
                   </div>
                 </div>
 
+                {(item.pendingOfferCount ?? 0) > 0 && (
+                  <Link
+                    href="/tournaments/offers"
+                    className="rounded-xl bg-mist px-3 py-2 text-sm font-semibold text-ink transition hover:bg-lime"
+                  >
+                    {item.pendingOfferCount} pending counter-offer
+                    {item.pendingOfferCount === 1 ? "" : "s"} →
+                  </Link>
+                )}
+
                 <div className="mt-auto border-t border-line pt-4">
                   {item.status === "AVAILABLE" ? (
                     <Link
@@ -206,12 +255,15 @@ const Page = () => {
                     >
                       {item.status === "BOOKED"
                         ? "Package already booked"
-                        : "Package cancelled"}
+                        : item.status === "LOCKED"
+                          ? "Waiting for player payment"
+                          : "Package cancelled"}
                     </button>
                   )}
                 </div>
               </section>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

@@ -121,6 +121,13 @@ const Page = () => {
             </Link>
 
             <Link
+              href="/tournaments/offers"
+              className="btn-outline flex-1 sm:flex-none"
+            >
+              Tournament offers
+            </Link>
+
+            <Link
               href="/venueApplication"
               className="btn-ghost flex-1 sm:flex-none"
             >

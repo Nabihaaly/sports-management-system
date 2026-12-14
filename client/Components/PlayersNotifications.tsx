@@ -20,6 +20,21 @@ import {
 
 import { getWatchableStreams, hostName, liveSince, LiveStream } from "../services/live";
 
+import {
+  getTournamentNotifications,
+  markTournamentNotificationsSeen,
+  TournamentNotifications,
+} from "../services/Tournaments";
+
+const EMPTY_TOURNAMENT_NOTICES: TournamentNotifications = {
+  awaitingPayment: [],
+  rejected: [],
+  expired: [],
+};
+
+const minutesLeft = (deadline: string) =>
+  Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / 60000));
+
 type SplitInvitation = {
   bookingId: string;
   creatorName: string;
@@ -51,13 +66,47 @@ export default function PlayersNotifications() {
   const [liveFriends, setLiveFriends] = useState<LiveStream[]>([]);
   const seenLive = useRef<Set<string> | null>(null);
 
+  // Tournament offer notices, built by the server from offer/booking records
+  const [tournamentNotices, setTournamentNotices] =
+    useState<TournamentNotifications>(EMPTY_TOURNAMENT_NOTICES);
+
+  // Rejected/expired notices the player has now read in the open dropdown.
+  // They stay visible until the dropdown closes, then disappear.
+  const readNoticeIds = useRef<Set<string>>(new Set());
+  const isOpenRef = useRef(false);
+
   const [loading, setLoading] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
+  // Loaded on its own so a problem here never hides the other notifications.
+  // Each load replaces the list, so a refresh never duplicates entries.
+  // markAsRead: the dropdown is open, so the player is reading them now.
+  const loadTournamentNotices = async (markAsRead = false) => {
+    try {
+      const notices = await getTournamentNotifications();
+      setTournamentNotices(notices);
+
+      if (markAsRead) {
+        const ids = [...notices.rejected, ...notices.expired].map(
+          (notice) => notice.offerId
+        );
+
+        if (ids.length > 0) {
+          ids.forEach((id) => readNoticeIds.current.add(id));
+          await markTournamentNotificationsSeen(ids);
+        }
+      }
+    } catch (err) {
+      console.error("Error loading tournament notifications:", err);
+    }
+  };
+
   const loadNotifications = async () => {
     setLoading(true);
     setError("");
+
+    loadTournamentNotices(true);
 
     try {
       const [friendResult, invitationResult] = await Promise.all([
@@ -105,6 +154,32 @@ export default function PlayersNotifications() {
       clearInterval(timer);
     };
   }, []);
+
+  // Load tournament notices on mount (and every minute) so the bell's
+  // count includes them even before the dropdown is opened.
+  useEffect(() => {
+    loadTournamentNotices();
+    const timer = setInterval(() => {
+      // Don't swap the list while the player is reading it.
+      if (!isOpenRef.current) loadTournamentNotices();
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // When the dropdown closes, drop the notices that were read.
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+
+    if (!isOpen && readNoticeIds.current.size > 0) {
+      const read = readNoticeIds.current;
+      setTournamentNotices((previous) => ({
+        ...previous,
+        rejected: previous.rejected.filter((n) => !read.has(n.offerId)),
+        expired: previous.expired.filter((n) => !read.has(n.offerId)),
+      }));
+      readNoticeIds.current = new Set();
+    }
+  }, [isOpen]);
 
   // Load notifications whenever the dropdown is opened.
   useEffect(() => {
@@ -189,8 +264,16 @@ export default function PlayersNotifications() {
     }
   };
 
+  const tournamentNoticeCount =
+    tournamentNotices.awaitingPayment.length +
+    tournamentNotices.rejected.length +
+    tournamentNotices.expired.length;
+
   const totalNotifications =
-    friendRequests.length + splitInvitations.length + liveFriends.length;
+    friendRequests.length +
+    splitInvitations.length +
+    liveFriends.length +
+    tournamentNoticeCount;
 
   return (
     <div className="relative">
@@ -290,6 +373,85 @@ export default function PlayersNotifications() {
                           </span>
                         </span>
                         <span className="shrink-0 text-xs font-semibold text-lime">Watch</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TOURNAMENT OFFERS */}
+              {tournamentNoticeCount > 0 && (
+                <div className="mb-5">
+                  <h4 className="label">Tournament offers</h4>
+
+                  <div className="space-y-3">
+                    {tournamentNotices.awaitingPayment.map((notice) => (
+                      <div
+                        key={`pay-${notice.bookingId}`}
+                        className="rounded-2xl bg-forest p-3 text-white"
+                      >
+                        <p className="text-sm">
+                          <span className="font-semibold text-lime">
+                            Offer accepted!
+                          </span>{" "}
+                          Pay for{" "}
+                          <span className="font-semibold">{notice.title}</span>{" "}
+                          at {notice.venueName}.
+                        </p>
+                        <p className="mt-1 text-xs text-white/70">
+                          Rs. {notice.totalPricePKR.toLocaleString()} ·{" "}
+                          {notice.tournamentDate} · {notice.startTime} –{" "}
+                          {notice.endTime}
+                        </p>
+                        <div className="mt-3 flex items-center justify-between gap-3">
+                          <span className="text-xs text-white/70">
+                            {minutesLeft(notice.paymentExpiresAt)} min left
+                          </span>
+                          <Link
+                            href="/player/tournaments/offers"
+                            onClick={() => setIsOpen(false)}
+                            className="btn-accent px-3 py-1.5 text-xs"
+                          >
+                            Pay Now
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+
+                    {tournamentNotices.rejected.map((notice) => (
+                      <Link
+                        key={`rejected-${notice.offerId}`}
+                        href="/player/tournaments/offers"
+                        onClick={() => setIsOpen(false)}
+                        className="block rounded-2xl bg-mist/60 p-3 transition hover:bg-mist"
+                      >
+                        <p className="text-sm text-ink">
+                          Your offer of Rs.{" "}
+                          {notice.proposedPricePKR.toLocaleString()} for{" "}
+                          <span className="font-semibold">{notice.title}</span>{" "}
+                          was rejected.
+                        </p>
+                        <p className="mt-1 text-xs text-muted">
+                          {notice.venueName} · {notice.tournamentDate}
+                        </p>
+                      </Link>
+                    ))}
+
+                    {tournamentNotices.expired.map((notice) => (
+                      <Link
+                        key={`expired-${notice.offerId}`}
+                        href="/player/tournaments/offers"
+                        onClick={() => setIsOpen(false)}
+                        className="block rounded-2xl bg-mist/60 p-3 transition hover:bg-mist"
+                      >
+                        <p className="text-sm text-ink">
+                          Payment time ran out for{" "}
+                          <span className="font-semibold">{notice.title}</span>.
+                          The tournament is no longer reserved for you.
+                        </p>
+                        <p className="mt-1 text-xs text-muted">
+                          {notice.venueName} · {notice.tournamentDate}
+                        </p>
                       </Link>
                     ))}
                   </div>
@@ -453,7 +615,8 @@ export default function PlayersNotifications() {
               {/* NO NOTIFICATIONS */}
               {friendRequests.length === 0 &&
                 splitInvitations.length === 0 &&
-                liveFriends.length === 0 && (
+                liveFriends.length === 0 &&
+                tournamentNoticeCount === 0 && (
                   <div className="rounded-2xl border border-dashed border-line p-6 text-center">
                     <p className="font-heading text-base font-black uppercase tracking-tight text-ink">
                       All caught up

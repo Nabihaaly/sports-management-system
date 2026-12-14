@@ -10,6 +10,8 @@ import {
   createTournamentCounterOffer,
   PlayerTournamentDetailsResponse,
 } from "@/services/Tournaments";
+import TournamentPaymentCard from "@/Components/TournamentPaymentCard";
+import { todayISO } from "@/lib/dates";
 
 export default function PlayerTournamentDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -83,6 +85,9 @@ const submitCounterOffer = async () => {
     );
 
     setIsCounterOfferOpen(false);
+
+    // Reload so the page shows the pending offer.
+    await fetchTournamentDetails();
   } catch (error: any) {
     setOfferError(
       error?.message || "Could not send your counter offer.",
@@ -94,7 +99,8 @@ const submitCounterOffer = async () => {
 
   const fetchTournamentDetails = async () => {
     try {
-      setLoading(true);
+      // Only show the skeleton on first load; later refreshes are silent.
+      if (!data) setLoading(true);
       setError("");
 
       const result =
@@ -188,6 +194,10 @@ const submitCounterOffer = async () => {
   const item = data.tournamentPackage;
   const venue = data.venue;
   const courts = data.courts;
+  const myOffer = data.myOffer;
+
+  // Past tournaments are closed for new offers (also enforced on the server).
+  const isPastTournament = item.tournamentDate.slice(0, 10) < todayISO();
 
   return (
     <div className="min-h-screen bg-cream text-ink px-4 py-8 sm:px-8">
@@ -487,39 +497,89 @@ const submitCounterOffer = async () => {
             </div>
           </div>
 
-          <div className="mt-7 pt-6 border-t border-white/20">
-            <button
-              type="button"
-              disabled
-              className="w-full sm:w-auto px-8 py-3 rounded-xl bg-white/30 text-white/70 font-bold cursor-not-allowed"
-              title="Tournament booking will be enabled in the next step."
+          <div className="mt-7 pt-6 border-t border-white/20 space-y-3">
+            {myOffer?.displayStatus === "ACCEPTED" &&
+            myOffer.booking?.status === "PENDING_PAYMENT" &&
+            myOffer.booking.paymentExpiresAt ? (
+              // Owner accepted this player's offer: pay within 1 hour.
+              <TournamentPaymentCard
+                bookingId={myOffer.booking.id}
+                totalPricePKR={
+                  myOffer.booking.totalPricePKR ?? myOffer.proposedPricePKR
+                }
+                startTime={myOffer.booking.startTime}
+                endTime={myOffer.booking.endTime}
+                paymentExpiresAt={myOffer.booking.paymentExpiresAt}
+                onChange={fetchTournamentDetails}
+              />
+            ) : myOffer?.displayStatus === "CONFIRMED" ? (
+              <p className="rounded-xl bg-white/10 px-4 py-3 text-sm">
+                <span className="font-bold text-lime">Booked.</span> You paid
+                PKR{" "}
+                {Number(
+                  myOffer.booking?.totalPricePKR ?? myOffer.proposedPricePKR
+                ).toLocaleString("en-PK")}{" "}
+                for {myOffer.booking?.startTime ?? myOffer.proposedStartTime} –{" "}
+                {myOffer.booking?.endTime ?? myOffer.proposedEndTime}. See you
+                there!
+              </p>
+            ) : myOffer?.displayStatus === "PENDING" ? (
+              <p className="rounded-xl bg-white/10 px-4 py-3 text-sm">
+                Your counter offer of PKR{" "}
+                {Number(myOffer.proposedPricePKR).toLocaleString("en-PK")} (
+                {myOffer.proposedStartTime} – {myOffer.proposedEndTime}) is
+                waiting for the venue owner&apos;s answer.
+              </p>
+            ) : (
+              <>
+                {myOffer?.displayStatus === "REJECTED" && (
+                  <p className="text-sm text-white/70">
+                    Your previous offer was rejected. You can send a new one.
+                  </p>
+                )}
+                {myOffer?.displayStatus === "EXPIRED" && (
+                  <p className="text-sm text-white/70">
+                    Your previous offer expired because payment was not made
+                    within 1 hour. You can send a new one.
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={openCounterOffer}
+                  disabled={isPastTournament}
+                  className="w-full sm:w-auto px-8 py-3 rounded-xl bg-lime text-ink font-bold hover:opacity-90 transition disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Make Counter Offer
+                </button>
+
+                {isPastTournament && (
+                  <p className="text-sm text-white/70">
+                    This tournament date has passed. Offers are closed.
+                  </p>
+                )}
+
+                <p className="text-xs text-white/60">
+                  Propose your price and timing. If the owner accepts, you
+                  will have 1 hour to pay and confirm the booking.
+                </p>
+              </>
+            )}
+
+            {offerSuccess && (
+              <p className="text-sm text-green-300">{offerSuccess}</p>
+            )}
+
+            {offerError && !isCounterOfferOpen && (
+              <p className="text-sm text-red-400">{offerError}</p>
+            )}
+
+            <Link
+              href="/player/tournaments/offers"
+              className="inline-block text-sm font-semibold text-lime underline"
             >
-              Book Now
-            </button>
-
-            <button
-  type="button"
-  onClick={openCounterOffer}
-  className="w-full sm:w-auto px-8 py-3 rounded-xl bg-lime text-ink font-bold hover:opacity-90 transition"
->
-  Make Counter Offer
-</button>
-
-{offerSuccess && (
-  <p className="text-sm text-green-300 mt-3">
-    {offerSuccess}
-  </p>
-)}
-
-{offerError && (
-  <p className="text-sm text-red-400 mt-3">
-    {offerError}
-  </p>
-)}
-
-            <p className="text-xs text-white/60 mt-3">
-              Booking confirmation and payment will be connected in the next step.
-            </p>
+              View my tournament offers →
+            </Link>
           </div>
 
         </div>

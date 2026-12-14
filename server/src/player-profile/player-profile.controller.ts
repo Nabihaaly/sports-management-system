@@ -33,6 +33,12 @@ export class PlayerProfileController {
     return this.playerProfile.searchPlayers(session.user.id, name);
   }
 
+  // Areas for the profile dropdown (keep above ':id')
+  @Get('areas')
+  getAreas() {
+    return this.playerProfile.getAreas();
+  }
+
   // Get logged-in player's own profile
   @Get('/')
   getProfile(@Session() session: UserSession) {

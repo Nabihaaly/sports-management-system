@@ -6,12 +6,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import {
-  Prisma,
-  WeekDay,
-  TournamentPackageStatus,
-} from '@prisma/client';
+import { Prisma, WeekDay } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  HOLD_MINUTES,
+  TIME_ZONE,
+  TimeWindow,
+  activeBookingCondition,
+  getTournamentReservations,
+  toMinutes,
+  toWindow,
+  windowsOverlap,
+} from '../common/court-reservations';
 
 const DAYS: WeekDay[] = [
   WeekDay.SUNDAY,
@@ -23,19 +29,10 @@ const DAYS: WeekDay[] = [
   WeekDay.SATURDAY,
 ];
 
-const HOLD_MINUTES = 10;
-const TIME_ZONE = 'Asia/Karachi';
-
 const SPLIT_INVITATION_MINUTES = 30;
 const SPLIT_PAYMENT_MINUTES = 20;
 
-const MINUTES_IN_DAY = 24 * 60;
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-
-type TournamentWindow = {
-  start: number;
-  end: number;
-};
+type TournamentWindow = TimeWindow;
 
 @Injectable()
 export class playerDashboardService {
@@ -100,113 +97,37 @@ export class playerDashboardService {
   }
 
   // ---------- Time helpers ----------
+  // The rules live in common/court-reservations.ts so that tournaments
+  // and normal bookings decide "is this court free?" the same way.
 
-  // Converts "9:00", "09:00", "09:00:00", "9:00 AM", "09:00 pm" to minutes.
   private toMinutes(time: string | null | undefined): number | null {
-    const match =
-      /^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?\s*$/i.exec(
-        time || '',
-      );
-
-    if (!match) {
-      return null;
-    }
-
-    let hours = Number(match[1]);
-    const minutes = Number(match[2]);
-    const period = match[3]?.toUpperCase();
-
-    if (period) {
-      if (hours === 12) hours = 0;
-      if (period === 'PM') hours += 12;
-    }
-
-    if (hours > 24 || minutes > 59) {
-      return null;
-    }
-
-    return hours * 60 + minutes;
+    return toMinutes(time);
   }
 
-  // Returns a [start, end) window in minutes.
-  // An end time of "00:00" (or earlier than the start) means midnight.
   private toWindow(
     startTime: string,
     endTime: string,
   ): TournamentWindow | null {
-    const start = this.toMinutes(startTime);
-    let end = this.toMinutes(endTime);
-
-    if (start === null || end === null) {
-      return null;
-    }
-
-    if (end <= start) {
-      end += MINUTES_IN_DAY;
-    }
-
-    return { start, end };
-  }
-
-  private windowsOverlap(a: TournamentWindow, b: TournamentWindow) {
-    return a.start < b.end && a.end > b.start;
+    return toWindow(startTime, endTime);
   }
 
   // ---------- Common tournament lookup ----------
 
   // Loads every active tournament window for a court on a date.
-  // AVAILABLE and BOOKED packages reserve their courts.
+  // AVAILABLE, LOCKED and BOOKED packages reserve their courts.
   // CANCELLED packages do not block slots.
   private async getTournamentWindows(
     db: Pick<Prisma.TransactionClient, 'tournamentPackageCourt'>,
     courtId: string,
     selectedDate: Date,
   ): Promise<TournamentWindow[]> {
-    const dayStart = selectedDate;
-    const dayEnd = new Date(selectedDate.getTime() + ONE_DAY_MS);
+    const reservations = await getTournamentReservations(
+      db,
+      [courtId],
+      selectedDate,
+    );
 
-    const reservations = await db.tournamentPackageCourt.findMany({
-      where: {
-        courtId,
-        tournamentPackage: {
-          tournamentDate: {
-            gte: dayStart,
-            lt: dayEnd,
-          },
-          status: {
-            in: [
-              TournamentPackageStatus.AVAILABLE,
-              TournamentPackageStatus.BOOKED,
-            ],
-          },
-        },
-      },
-      select: {
-        tournamentPackage: {
-          select: {
-            startTime: true,
-            endTime: true,
-          },
-        },
-      },
-    });
-
-    const windows: TournamentWindow[] = [];
-
-    for (const reservation of reservations) {
-      const { startTime, endTime } = reservation.tournamentPackage;
-      const window = this.toWindow(startTime, endTime);
-
-      if (window) {
-        windows.push(window);
-      } else {
-        // A badly formatted tournament time would otherwise block nothing,
-        // so block the whole day to stay safe.
-        windows.push({ start: 0, end: MINUTES_IN_DAY });
-      }
-    }
-
-    return windows;
+    return reservations.map(({ start, end }) => ({ start, end }));
   }
 
   private isSlotInTournament(
@@ -226,49 +147,14 @@ export class playerDashboardService {
     }
 
     return tournamentWindows.some((tournament) =>
-      this.windowsOverlap(slotWindow, tournament),
+      windowsOverlap(slotWindow, tournament),
     );
   }
 
   // ---------- Common booking conflict condition ----------
 
   private getActiveBookingCondition(now: Date) {
-    const singleHoldCutoff = new Date(
-      now.getTime() - HOLD_MINUTES * 60 * 1000,
-    );
-
-    return {
-      OR: [
-        {
-          status: 'CONFIRMED' as const,
-        },
-        {
-          status: 'PENDING' as const,
-          OR: [
-            {
-              bookingType: 'SINGLE' as const,
-              createdAt: {
-                gt: singleHoldCutoff,
-              },
-            },
-            {
-              bookingType: 'SPLIT' as const,
-              splitStatus: 'INVITING' as const,
-              invitationExpiresAt: {
-                gt: now,
-              },
-            },
-            {
-              bookingType: 'SPLIT' as const,
-              splitStatus: 'READY_FOR_PAYMENT' as const,
-              paymentExpiresAt: {
-                gt: now,
-              },
-            },
-          ],
-        },
-      ],
-    };
+    return activeBookingCondition(now);
   }
 
   // ---------- 1. All venues ----------

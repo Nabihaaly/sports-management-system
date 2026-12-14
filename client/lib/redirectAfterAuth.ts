@@ -16,7 +16,12 @@ export async function getHomeRoute(
 
       const { profile } = await getProfile()
 
-      return !profile || !profile.isProfileComplete
+      // Skill level and area are mandatory: players who don't have them
+      // yet (older profiles) are sent to finish their profile.
+      return !profile ||
+        !profile.isProfileComplete ||
+        !profile.skillLevel ||
+        !profile.areaId
         ? "/userProfile"
         : "/dashboard"
     }

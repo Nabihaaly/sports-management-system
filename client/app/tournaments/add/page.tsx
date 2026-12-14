@@ -434,7 +434,12 @@ const Page = () => {
                             }`}
                           >
                             <span className="text-sm font-medium text-ink">
-                              Court {index + 1}
+                              {court.courtName || `Court ${index + 1}`}
+                              {court.sport && (
+                                <span className="ml-2 text-xs text-muted">
+                                  {court.sport}
+                                </span>
+                              )}
                             </span>
 
                             <input
