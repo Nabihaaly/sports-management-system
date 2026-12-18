@@ -4,6 +4,7 @@ import "./global.css";
 import { Toaster } from "react-hot-toast";
 import { SportsProvider } from "@/Context/SportsContext";
 import Navbar from "@/Components/Navbar";
+import ChatWidget from "@/Components/ChatWidget";
 import AuthModals from "@/Components/AuthModals";
 
 // Fonts live in app/fonts (open-source, OFL licence), so the site never has to
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
           {children}
           <AuthModals />
+          <ChatWidget />
         </SportsProvider>
       </body>
     </html>

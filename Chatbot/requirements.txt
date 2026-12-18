@@ -1,0 +1,10 @@
+langchain
+langchain-core
+langchain-community
+pypdf
+pymupdf
+langchain-groq
+python-dotenv
+langgraph
+langchain-huggingface 
+sentence-transformers
