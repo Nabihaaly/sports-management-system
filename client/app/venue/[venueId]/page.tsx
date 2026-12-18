@@ -9,8 +9,10 @@ import PhotoSlider from "@/Components/PhotoSlider";
 import Court3DViewer from "@/Components/Court3DViewer";
 import RatingBadge from "@/Components/RatingBadge";
 import VenueReviews from "@/Components/VenueReviews";
+import VibeMatchDrawer from "@/Components/VibeMatchDrawer";
 import { useSports } from "@/Context/SportsContext";
 import { getVenueDetail, PublicCourt, Rating, VenueDetail } from "@/services/publicVenues";
+import type { MatchedPlayer } from "@/services/playerMatching";
 import { capitalize, format12h, isISODate } from "@/lib/dates";
 
 const WEEK_ORDER = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
@@ -46,6 +48,10 @@ const VenuePage = () => {
     } catch {
       /* user closed the share sheet */
     }
+  };
+
+  const handleInvitePlayer = (player: MatchedPlayer) => {
+    toast.success(`Invite noted for ${player.displayName}`);
   };
 
   const paramDate = params.get("date");
@@ -160,6 +166,26 @@ const VenuePage = () => {
               initialDate={isISODate(paramDate) ? paramDate : undefined}
               onCourtChange={setCourt}
             />
+
+            {isPlayer && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line/60 pt-4 sm:flex-nowrap">
+                <div className="min-w-0">
+                  <p className="font-heading text-xl font-black uppercase leading-tight tracking-tight text-ink sm:text-2xl">
+                    Want players who make your vibe check? <span aria-hidden="true">✔︎</span>
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-muted sm:text-base">
+                    Find the top best players for a greater experience
+                  </p>
+                </div>
+                <VibeMatchDrawer
+                  variant="inline"
+                  courtId={court?.id}
+                  courtName={court?.courtName}
+                  sport={court?.sport ?? params.get("sport") ?? sports[0]}
+                  onInvitePlayer={handleInvitePlayer}
+                />
+              </div>
+            )}
           </div>
 
           <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:items-start">

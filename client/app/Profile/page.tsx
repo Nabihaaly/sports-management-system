@@ -25,11 +25,12 @@ const SKILL_LEVELS: SkillLevel[] = [
 
 const SPORTS = [
   "Padel",
-  "Futsal",
+  "Football",
   "Tennis",
   "Cricket",
   "Badminton",
-  "Pickleball",
+  "Basketball",
+  "Volleyball"
 ];
 
 type ProfileForm = {
