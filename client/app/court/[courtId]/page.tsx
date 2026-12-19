@@ -76,19 +76,6 @@ const Calendar = ({
   const year = view.getFullYear();
   const month = view.getMonth();
 
-  const currentYear = today.getFullYear();
-
-const years = Array.from(
-  { length: 5 },
-  (_, i) => currentYear + i
-);
-
-const isFirstMonthOfYear =
-  year === currentYear && month === 0;
-
-const isLastMonthOfYear =
-  year === years[years.length - 1] && month === 11;
-
   const blanks = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
