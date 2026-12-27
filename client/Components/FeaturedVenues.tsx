@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import RatingBadge from "@/Components/RatingBadge";
+import FavoriteButton from "@/Components/FavoriteButton";
 import { useSports } from "@/Context/SportsContext";
 import { listVenues, VenueSummary } from "@/services/publicVenues";
 
@@ -65,10 +66,10 @@ const FeaturedVenues = ({ limit = 4 }: { limit?: number }) => {
       {venues.map((v) => {
         const from = v.services.length ? Math.min(...v.services.map((s) => s.fromPricePKR)) : null;
         return (
+          <div key={v.id} className="relative transition hover:-translate-y-0.5">
           <Link
-            key={v.id}
             href={`/venue/${v.id}`}
-            className="group relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-3xl bg-forest p-5 text-white transition hover:-translate-y-0.5"
+            className="group relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-3xl bg-forest p-5 text-white"
           >
             {v.images?.[0] && (
               <img
@@ -83,7 +84,7 @@ const FeaturedVenues = ({ limit = 4 }: { limit?: number }) => {
                 Up to {v.maxDiscountPercent}% off
               </span>
             )}
-            <RatingBadge rating={v.rating} className="absolute right-4 top-4" />
+            <RatingBadge rating={v.rating} className="absolute right-16 top-4" />
             <div className="relative">
               <p className="eyebrow text-white/80">{v.city}</p>
               <h3 className="mt-1 font-heading text-2xl font-black uppercase leading-[0.95] tracking-tight">
@@ -96,6 +97,8 @@ const FeaturedVenues = ({ limit = 4 }: { limit?: number }) => {
               <span className="btn-accent mt-4 px-4 py-2 text-xs">View venue</span>
             </div>
           </Link>
+          <FavoriteButton venueId={v.id} className="absolute right-4 top-4" />
+          </div>
         );
       })}
     </div>

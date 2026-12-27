@@ -33,6 +33,8 @@ model User {
   receivedFriendRequests Friend[] @relation("FriendRequestReceiver")
   tournamentCounterOffers TournamentCounterOffer[]
   reviews                Review[]
+  favoriteVenues         FavoriteVenue[]
+  payments               Payment[]
   liveStreams            LiveStream[]
 
   tournamentBookings TournamentBooking[]
@@ -131,8 +133,9 @@ model VenueApplicationDetails {
 
   venueOwner VenueOwnerPersonal @relation(fields: [venueOwnerId], references: [id])
 
-  courts  Court[]
-  reviews Review[]
+  courts   Court[]
+  reviews  Review[]
+  favoredBy FavoriteVenue[]
 
   tournamentPackages TournamentPackage[]
 
@@ -634,4 +637,49 @@ model RewardTransaction {
   @@unique([userId, type, bookingId])
   @@unique([userId, type, tournamentBookingId])
   @@index([userId, createdAt])
+}
+
+// A player's saved ("favourite") venues. One row per player + venue.
+model FavoriteVenue {
+  id      String @id @default(cuid())
+  userId  String
+  venueId String
+
+  user  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue VenueApplicationDetails @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, venueId])
+  @@index([venueId])
+}
+
+// ---------- Online payments (Safepay) ----------
+enum PaymentStatus {
+  PENDING       // checkout opened, not paid yet
+  PAID          // Safepay says paid and the bookings were confirmed
+  FAILED        // Safepay says the payment failed
+  NEEDS_REFUND  // paid, but a booking could not be confirmed (e.g. hold expired)
+}
+
+// One online payment for one or more single bookings of the same player.
+model Payment {
+  id         String        @id @default(cuid())
+  userId     String
+  bookingIds String[]
+  amountPKR  Int
+  provider   String        @default("SAFEPAY")
+  kind       String        @default("SINGLE") // SINGLE | SPLIT_SHARE
+  usePoints  Boolean       @default(false)    // apply reward points when confirming
+  tracker    String?       @unique // Safepay's id for this payment (track_...)
+  status     PaymentStatus @default(PENDING)
+  note       String?
+  paidAt     DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

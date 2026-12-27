@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   getBestMatchedPlayers,
   type MatchedPlayer,
@@ -174,7 +175,24 @@ export default function VibeMatchDrawer({
                 </div>
               )}
 
-              {!loading && error && (
+              {!loading && error && /request to play/i.test(error) && (
+                <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
+                  <p className="font-heading text-base font-bold text-stone-900">
+                    Tell us when you want to play
+                  </p>
+                  <p className="mt-1 text-xs text-stone-600">
+                    First choose your sport and time. Then we can find players for you.
+                  </p>
+                  <Link
+                    href="/dashboard"
+                    className="mt-4 inline-flex rounded-xl bg-[#113b2d] px-4 py-2 text-xs font-semibold text-[#eef86b] hover:bg-[#194f3d]"
+                  >
+                    Go to Play page
+                  </Link>
+                </div>
+              )}
+
+              {!loading && error && !/request to play/i.test(error) && (
                 <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                   <p className="font-semibold">Couldn&apos;t fetch matches</p>
                   <p className="mt-1 text-xs">{error}</p>
@@ -191,11 +209,11 @@ export default function VibeMatchDrawer({
               {!loading && !error && matches.length === 0 && (
                 <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
                   <p className="font-heading text-base font-bold text-stone-900">
-                    No active vibe matches yet
+                    No players found yet
                   </p>
                   <p className="mt-1 text-xs text-stone-600">
-                    Make sure you submitted a &ldquo;Request to play&rdquo; and
-                    other players have matching future availability.
+                    No one wants to play your sport at your time right now.
+                    Try another time, or check again later.
                   </p>
                 </div>
               )}

@@ -403,7 +403,7 @@ const BookingBox = ({ courts, initialSport, initialDate, onCourtChange }: Props)
                             <button
                               key={s.id}
                               type="button"
-                              disabled={!free}
+                              disabled={!free || submitting}
                               onClick={() => toggleSlot(s)}
                               aria-pressed={active}
                               className={`rounded-2xl border px-2 py-2.5 text-sm font-semibold transition ${
@@ -485,7 +485,7 @@ const BookingBox = ({ courts, initialSport, initialDate, onCourtChange }: Props)
             {/* Player: pay full or split */}
             {picked.length > 0 && isPlayer && (
               <div>
-                <p className="label">Payment</p>
+                <p className="label">Who pays?</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -493,17 +493,18 @@ const BookingBox = ({ courts, initialSport, initialDate, onCourtChange }: Props)
                       setMode("SINGLE");
                       setInvited([]);
                     }}
+                    disabled={submitting}
                     aria-pressed={mode === "SINGLE"}
-                    className={`rounded-2xl border px-3 py-2 text-sm font-semibold transition ${
+                    className={`rounded-2xl border px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                       mode === "SINGLE" ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"
                     }`}
                   >
-                    Pay full
+                    Just me
                   </button>
                   <button
                     type="button"
                     onClick={() => setMode("SPLIT")}
-                    disabled={picked.length > 1}
+                    disabled={picked.length > 1 || submitting}
                     aria-pressed={mode === "SPLIT"}
                     className={`rounded-2xl border px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                       mode === "SPLIT" ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"
@@ -536,6 +537,7 @@ const BookingBox = ({ courts, initialSport, initialDate, onCourtChange }: Props)
                               <input
                                 type="checkbox"
                                 checked={checked}
+                                disabled={submitting}
                                 onChange={() =>
                                   setInvited((ids) =>
                                     checked ? ids.filter((id) => id !== f.userId) : [...ids, f.userId],

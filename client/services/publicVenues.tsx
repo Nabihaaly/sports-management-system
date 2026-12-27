@@ -1,5 +1,5 @@
 // Public (no-login) venue data + reviews.
-const API = "http://localhost:3001";
+const API = "/api";
 
 export type WeekDayName =
   | "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";

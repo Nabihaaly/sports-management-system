@@ -2,13 +2,9 @@
 "use client";
 
 import RequireRole from "@/Components/RequireRole";
-import PlayersNotifications from "@/Components/PlayersNotifications";
 import RequestToPlay from "@/Components/RequestToPlay";
 
-import {
-  getVenues,
-  getHeldBookings,
-} from "../../services/playerDashboard";
+import { getVenues } from "../../services/playerDashboard";
 
 import {
   searchPlayers,
@@ -51,12 +47,6 @@ const Page = () => {
     }
   };
 
-  // Held booking states
-  const [heldBookings, setHeldBookings] = useState<any[]>([]);
-  const [heldOpen, setHeldOpen] = useState(false);
-  const [heldLoading, setHeldLoading] = useState(false);
-  const [heldError, setHeldError] = useState("");
-
   // Load venues
   useEffect(() => {
     getVenues()
@@ -97,225 +87,11 @@ const Page = () => {
     }
   };
 
-  // Toggle held slots dropdown
-  const handleToggleHeld = async () => {
-    const shouldOpen = !heldOpen;
-
-    setHeldOpen(shouldOpen);
-
-    if (!shouldOpen) return;
-
-    setHeldLoading(true);
-    setHeldError("");
-
-    try {
-      const result = await getHeldBookings();
-      setHeldBookings(result.bookings || []);
-    } catch (e) {
-      setHeldError(
-        e instanceof Error
-          ? e.message
-          : "Failed to load held slots"
-      );
-    } finally {
-      setHeldLoading(false);
-    }
-  };
-
   return (
     <RequireRole role="PLAYER">
       <div className="page">
 
         {/* Page heading, Slots Held, Notifications and Profile */}
-        <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="eyebrow">Player</p>
-            <h1 className="page-title mt-2">Play</h1>
-            <p className="mt-2 text-sm text-muted">
-              Find a court, hold a slot, and line up your next match.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-
-            <RequestToPlay />
-
-            {/* Slots Held */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={handleToggleHeld}
-                title="Slots Held"
-                aria-label="Open held slots"
-                aria-expanded={heldOpen}
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink transition hover:bg-mist"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 6v6l4 2" />
-                </svg>
-
-                {heldBookings.length > 0 && (
-                  <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-lime px-1 text-[11px] font-bold text-ink">
-                    {heldBookings.length}
-                  </span>
-                )}
-              </button>
-
-              {/* Held Slots Dropdown */}
-              {heldOpen && (
-                <div className="absolute right-0 z-50 mt-3 w-[22rem] max-w-[calc(100vw-2rem)] rounded-3xl border border-line bg-sand p-4 shadow-2xl">
-
-                  <div className="mb-4 flex items-center justify-between">
-                    <div>
-                      <p className="eyebrow">Held slots</p>
-                      <h2 className="mt-1 font-heading text-xl font-black uppercase tracking-tight text-ink">
-                        Your held slots
-                      </h2>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setHeldOpen(false)}
-                      aria-label="Close held slots"
-                      className="btn-ghost h-8 w-8 px-0 text-lg"
-                    >
-                      ×
-                    </button>
-                  </div>
-
-                  {heldLoading && (
-                    <div className="space-y-3" aria-busy="true">
-                      {[0, 1].map((i) => (
-                        <div key={i} className="h-28 animate-pulse rounded-2xl bg-mist" />
-                      ))}
-                    </div>
-                  )}
-
-                  {heldError && (
-                    <p className="mb-3 rounded-2xl bg-danger-soft p-3 text-sm text-danger">
-                      {heldError}
-                    </p>
-                  )}
-
-                  {!heldLoading &&
-                    !heldError &&
-                    heldBookings.length === 0 && (
-                      <div className="rounded-2xl border border-dashed border-line p-6 text-center">
-                        <p className="font-heading text-base font-black uppercase tracking-tight text-ink">
-                          Nothing on hold
-                        </p>
-                        <p className="mt-1 text-xs text-muted">
-                          You don&apos;t have any active held slots.
-                        </p>
-                      </div>
-                    )}
-
-                  <div className="max-h-96 space-y-3 overflow-y-auto">
-
-                    {!heldLoading &&
-                      heldBookings.map((booking) => (
-                        <div
-                          key={booking.id}
-                          className="rounded-2xl bg-mist/60 p-3"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <h3 className="truncate font-heading text-base font-extrabold uppercase tracking-tight text-ink">
-                                {booking.venueName}
-                              </h3>
-
-                              <p className="mt-0.5 text-xs text-muted">
-                                {booking.courtName} · {booking.sport}
-                              </p>
-                            </div>
-
-                            <p className="shrink-0 font-heading text-base font-black text-ink">
-                              PKR {booking.totalPricePKR}
-                            </p>
-                          </div>
-
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            <span className="chip">
-                              {new Date(
-                                booking.bookingDate
-                              ).toLocaleDateString()}
-                            </span>
-                            <span className="chip">
-                              {booking.startTime} – {booking.endTime}
-                            </span>
-                          </div>
-
-                          <p className="mt-2 line-clamp-1 text-xs text-muted">
-                            {booking.address}
-                          </p>
-
-                          {booking.bookingType === "SPLIT" &&
-                          booking.splitStatus !== "READY_FOR_PAYMENT" ? (
-                            <button
-                              type="button"
-                              disabled
-                              className="btn-outline mt-3 w-full px-3 py-2 text-xs"
-                            >
-                              Waiting for friends to accept
-                            </button>
-                          ) : (
-                            <Link
-                              href={`/checkout?bookingId=${booking.id}`}
-                              className="btn-accent mt-3 w-full px-3 py-2 text-xs"
-                            >
-                              Checkout →
-                            </Link>
-                          )}
-                        </div>
-                      ))}
-
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Friend Requests Heart Icon */}
-            <PlayersNotifications />
-
-            {/* Existing Profile Icon */}
-            <Link
-              href="/Profile"
-              title="My Profile"
-              aria-label="Open my profile"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink transition hover:bg-mist"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-              </svg>
-            </Link>
-
-          </div>
-        </div>
-
         {/* Search Players */}
         <section id="find-players" className="card-dark mb-12 scroll-mt-24 p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -327,6 +103,9 @@ const Page = () => {
               <p className="mt-3 text-sm text-white/70">
                 Search by display name. Open a player&apos;s card or add them as a friend.
               </p>
+              <div className="mt-4">
+                <RequestToPlay />
+              </div>
             </div>
 
             <form onSubmit={handleSearch} className="flex w-full flex-col gap-2 sm:flex-row lg:max-w-md">

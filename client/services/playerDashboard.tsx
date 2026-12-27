@@ -1,5 +1,5 @@
 
-const API = "http://localhost:3001";
+const API = "/api";
 
 // Every call sends the login cookie and throws the backend error message.
 async function request(path: string, options: RequestInit = {}) {
@@ -95,6 +95,11 @@ export function confirmBooking(id: string, usePoints = false) {
   });
 }
 
+// All my bookings (upcoming, past, cancelled) for the account page.
+export function getMyBookings() {
+  return request("/player/bookings");
+}
+
 export function getHeldBookings() {
   return request("/player/bookings/held");
 }
@@ -112,6 +117,13 @@ export function getSplitInvitations() {
 // Accept a split invitation.
 export function acceptSplitInvitation(bookingId: string) {
   return request(`/player/bookings/${bookingId}/accept-invitation`, {
+    method: "POST",
+  });
+}
+
+// Creator withdraws a split booking while friends have not all accepted yet.
+export function withdrawSplitBooking(bookingId: string) {
+  return request(`/player/bookings/${bookingId}/withdraw`, {
     method: "POST",
   });
 }

@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { authClient } from "@/lib/auth-client";
 import { useSports } from "@/Context/SportsContext";
 import { getApplicationStatus, OwnerStatus } from "@/services/venueApplication";
 import Signout from "./Signout";
 import BookNowMenu from "./BookNowMenu";
+import HeldSlots from "./HeldSlots";
+import PlayersNotifications from "./PlayersNotifications";
+import { getProfile } from "@/services/playerProfile";
 
 // Guest links: "Book now" (venues page, with a sport dropdown) + landing sections.
 // 3D view has no link of its own — it is part of the venue page.
@@ -22,7 +27,6 @@ const LINKS = {
     { label: "Tournaments", href: "/player/tournaments" },
     { label: "Rewards", href: "/player/rewards" },
     { label: "Go Live", href: "/live" },
-    { label: "My Profile", href: "/Profile" },
   ],
   OWNER: [
     { label: "Dashboard", href: "/venueDashboard" },
@@ -39,8 +43,61 @@ const Navbar = () => {
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus | null>(null);
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
 
+  // Account dropdown (opens on avatar click)
+  const [acctOpen, setAcctOpen] = useState(false);
+  const acctRef = useRef<HTMLDivElement | null>(null);
+
+  // Close on outside click / Esc — standard dropdown behavior
+  useEffect(() => {
+    if (!acctOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (acctRef.current && !acctRef.current.contains(e.target as Node)) {
+        setAcctOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAcctOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [acctOpen]);
+
+  const handleLogout = async () => {
+    setAcctOpen(false);
+    try {
+      await authClient.signOut();
+      toast.success("Logged out");
+      router.push("/");
+    } catch {
+      toast.error("Logout failed");
+    }
+  };
+
   const role = session?.user.role as "PLAYER" | "OWNER" | "ADMIN" | undefined;
   const isOwner = isLoggedIn && role === "OWNER";
+  const isPlayer = isLoggedIn && role === "PLAYER";
+
+  // The player's profile photo for the avatar button
+  const [picture, setPicture] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isPlayer) {
+      setPicture(null);
+      return;
+    }
+    let cancelled = false;
+    getProfile()
+      .then(({ profile }) => {
+        if (!cancelled) setPicture(profile?.profilePicture ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isPlayer, session?.user.id]);
 
   useEffect(() => {
     if (!isOwner) {
@@ -92,7 +149,7 @@ const Navbar = () => {
           className="inline-flex items-center gap-2 font-heading text-xl font-black uppercase tracking-tight text-ink"
         >
           <span className="inline-block h-2.5 w-2.5 rounded-sm bg-lime" aria-hidden="true" />
-          Court Connect
+          Khiladi No.1
         </Link>
 
         {/* Center links */}
@@ -139,10 +196,97 @@ const Navbar = () => {
                   Check status
                 </button>
               )}
-              <span className="chip-active hidden sm:inline-flex">
-                {role === "OWNER" ? "Owner" : role === "ADMIN" ? "Admin" : "Player"}
-              </span>
-              <Signout />
+              {isPlayer ? (
+                <>
+                  <Link
+                    href="/saved"
+                    aria-label="Saved venues"
+                    title="Saved venues"
+                    className="hidden h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink transition hover:border-ink sm:inline-flex"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+                    </svg>
+                  </Link>
+                  <HeldSlots />
+                  <PlayersNotifications />
+                  {/* Avatar → account dropdown (standard practice: menu, not a direct link) */}
+                  <div className="relative" ref={acctRef}>
+                    <button
+                      type="button"
+                      onClick={() => setAcctOpen((o) => !o)}
+                      aria-label="Account menu"
+                      aria-haspopup="menu"
+                      aria-expanded={acctOpen}
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-pill ring-2 ring-lime transition hover:ring-ink"
+                    >
+                      {picture ? (
+                        <img src={picture} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center bg-forest font-heading text-sm font-black uppercase text-lime">
+                          {session?.user?.name?.charAt(0) || "P"}
+                        </span>
+                      )}
+                    </button>
+
+                    {acctOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-line bg-white shadow-lg"
+                      >
+                        {/* Who is signed in — clicking it also opens My account */}
+                        <Link
+                          href="/account"
+                          role="menuitem"
+                          onClick={() => setAcctOpen(false)}
+                          className="block border-b border-line px-4 py-3 transition hover:bg-mist"
+                        >
+                          <p className="truncate text-sm font-semibold text-ink">
+                            {session?.user?.name || "Player"}
+                          </p>
+                          <p className="truncate text-xs text-muted">{session?.user?.email}</p>
+                        </Link>
+
+                        <div className="py-1">
+                          {[
+                            { label: "My account", href: "/account" },
+                            { label: "My bookings", href: "/account?tab=bookings" },
+                            { label: "Profile", href: "/account?tab=profile" },
+                          ].map((item) => (
+                            <Link
+                              key={item.label}
+                              href={item.href}
+                              role="menuitem"
+                              onClick={() => setAcctOpen(false)}
+                              className="block px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-mist"
+                            >
+                              {item.label}
+                            </Link>
+                          ))}
+                        </div>
+
+                        <div className="border-t border-line py-1">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={handleLogout}
+                            className="block w-full px-4 py-2.5 text-left text-sm font-semibold text-red-600 transition hover:bg-mist"
+                          >
+                            Sign out
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="chip-active hidden sm:inline-flex">
+                    {role === "OWNER" ? "Owner" : "Admin"}
+                  </span>
+                  <Signout />
+                </>
+              )}
             </>
           ) : (
             <>

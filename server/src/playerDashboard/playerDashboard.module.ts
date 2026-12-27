@@ -8,6 +8,7 @@ import { RewardsModule } from '../rewards/rewards.module';
 @Module({
   imports: [RewardsModule],
   controllers: [PublicVenuesController, playerDashboardController],
-  providers: [playerDashboardService, PublicVenuesService]
+  providers: [playerDashboardService, PublicVenuesService],
+  exports: [playerDashboardService], // used by PaymentsModule to confirm paid bookings
 })
 export class playerDashboardModule {}

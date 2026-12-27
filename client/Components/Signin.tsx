@@ -107,7 +107,7 @@ const Signin = () => {
         </form>
 
         <p className="mt-5 text-center text-sm text-muted">
-          New to Court Connect?{" "}
+          New to Khiladi No.1?{" "}
           <button
             type="button"
             className="font-semibold text-ink underline underline-offset-4 transition hover:text-forest"

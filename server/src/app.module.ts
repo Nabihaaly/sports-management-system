@@ -27,6 +27,8 @@ import { TournamentModule } from './tournament/tournament.module';
 import { PlayerTournamentController } from './tournament/player-tournament.controller';
 import { RewardsModule } from './rewards/rewards.module';
 import { ChatModule } from './chat/chat.module';
+import { FavoritesModule } from './favorites/favorites.module';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -46,6 +48,8 @@ import { ChatModule } from './chat/chat.module';
     TournamentModule,
     RewardsModule,
     ChatModule,
+    FavoritesModule,
+    PaymentsModule,
   ],
   controllers: [AppController, AuthController, FriendController, MatchwithPlayersController, TournamentController, PlayerTournamentController],
   providers: [AppService, AuthapiService, FriendService],

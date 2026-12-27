@@ -2,7 +2,8 @@ import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
-  baseURL:  "http://localhost:3001",
+  // No baseURL: auth lives on this site at /api/auth (Next forwards it to
+  // the backend), so the login cookie is always first-party.
 
   plugins: [
     inferAdditionalFields({

@@ -693,6 +693,80 @@ export class playerDashboardService {
     };
   }
 
+  // ---------- 6b. All bookings of the logged-in player (account page) ----------
+
+  // Mine as the booker, plus split bookings where I accepted the invitation.
+  async getMyBookings(userId: string) {
+    const bookings = await this.prisma.booking.findMany({
+      where: {
+        OR: [
+          { userId },
+          {
+            bookingType: 'SPLIT',
+            participants: {
+              some: { userId, invitationStatus: 'ACCEPTED' },
+            },
+          },
+        ],
+      },
+      orderBy: [{ bookingDate: 'desc' }, { startTime: 'desc' }],
+      take: 200,
+      include: {
+        court: {
+          select: {
+            courtName: true,
+            sport: true,
+            venue: { select: { id: true, venueName: true, city: true } },
+          },
+        },
+        participants: {
+          where: { userId },
+          select: {
+            amountPKR: true,
+            paymentStatus: true,
+            rewardDiscountPKR: true,
+            isCreator: true,
+          },
+        },
+      },
+    });
+
+    const now = new Date();
+
+    return {
+      bookings: bookings.map((b) => {
+        const isSplit = b.bookingType === 'SPLIT';
+        const me = b.participants[0] ?? null;
+        const isHoldExpired =
+          b.status === 'PENDING' &&
+          (isSplit
+            ? b.paymentExpiresAt !== null && b.paymentExpiresAt <= now
+            : b.createdAt.getTime() <= now.getTime() - HOLD_MINUTES * 60 * 1000);
+
+        return {
+          id: b.id,
+          status: b.status,
+          bookingType: b.bookingType,
+          splitStatus: b.splitStatus,
+          isHoldExpired,
+          bookingDate: b.bookingDate,
+          startTime: b.startTime,
+          endTime: b.endTime,
+          venueId: b.court.venue.id,
+          venueName: b.court.venue.venueName,
+          city: b.court.venue.city,
+          courtName: b.court.courtName,
+          sport: b.court.sport,
+          // what I pay: my share in a split booking, otherwise the full price
+          amountPKR: isSplit ? (me?.amountPKR ?? b.totalPricePKR) : b.totalPricePKR,
+          rewardDiscountPKR: isSplit ? (me?.rewardDiscountPKR ?? 0) : b.rewardDiscountPKR,
+          myShareStatus: isSplit ? (me?.paymentStatus ?? null) : null,
+          isCreator: b.userId === userId,
+        };
+      }),
+    };
+  }
+
   // ---------- 7. Get all active holds for the logged-in player ----------
 
   async getHeldBookings(userId: string) {
@@ -1375,6 +1449,31 @@ export class playerDashboardService {
           'You declined the invitation. The entire split booking has been cancelled.',
       };
     });
+  }
+
+  // ---------- 12b. Creator withdraws a split booking ----------
+
+  // Only while invitations are still pending (nobody has paid anything yet).
+  // Frees the slot by cancelling the booking.
+  async withdrawSplitBooking(userId: string, bookingId: string) {
+    const result = await this.prisma.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId, // only the creator can withdraw
+        status: 'PENDING',
+        bookingType: 'SPLIT',
+        splitStatus: 'INVITING',
+      },
+      data: { status: 'CANCELLED' },
+    });
+
+    if (result.count === 0) {
+      throw new BadRequestException(
+        'This booking can no longer be withdrawn. It is already ready for payment, confirmed or cancelled.',
+      );
+    }
+
+    return { message: 'Request withdrawn. The slot is free again.' };
   }
 
   // ---------- 13. Confirm individual participant payment ----------

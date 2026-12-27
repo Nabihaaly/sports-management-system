@@ -202,7 +202,7 @@ const Hero = () => {
               <p className="eyebrow text-ink/60">For venue owners</p>
               <h2 className="page-title mt-2">Own a court? Fill it.</h2>
               <p className="mt-4 max-w-md text-ink/75">
-                List your venue on Court Connect and let players find, preview and book
+                List your venue on Khiladi No.1 and let players find, preview and book
                 your courts without a single phone call.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -250,21 +250,6 @@ const Hero = () => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted">
-          <span className="inline-flex items-center gap-2 font-heading text-lg font-black uppercase tracking-tight text-ink">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-lime" aria-hidden="true" />
-            Court Connect
-          </span>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/venues" className="hover:text-ink">Find a venue</Link>
-            <Link href="#rivals" className="hover:text-ink">Find a rival</Link>
-            <Link href="/listYourVenue" className="hover:text-ink">List your venue</Link>
-          </nav>
-          <span>All Copyrights Reserved</span>
-        </div>
-      </footer>
     </main>
   );
 };

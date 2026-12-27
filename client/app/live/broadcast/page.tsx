@@ -18,7 +18,7 @@ type Session = { stream: LiveStream; token: string; url: string };
 
 const VISIBILITY: { value: LiveVisibility; title: string; text: string }[] = [
   { value: "FRIENDS", title: "Friends only", text: "Only players you are friends with can watch." },
-  { value: "PUBLIC", title: "Public", text: "Every player on Court Connect can watch." },
+  { value: "PUBLIC", title: "Public", text: "Every player on Khiladi No.1 can watch." },
 ];
 
 const Broadcast = () => {
@@ -121,6 +121,7 @@ const Broadcast = () => {
           isHost
           hostUserId={live.stream.hostUserId}
           title={live.stream.title}
+          ending={ending}
           onEnd={handleEnd}
         />
       </div>
@@ -181,7 +182,7 @@ const Broadcast = () => {
         </p>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-          <button type="button" onClick={() => router.push("/live")} className="btn-ghost">
+          <button type="button" onClick={() => router.push("/live")} disabled={starting} className="btn-ghost">
             Cancel
           </button>
           <button type="submit" disabled={starting} className="btn-accent">

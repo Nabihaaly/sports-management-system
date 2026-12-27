@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
-import { confirmBooking, getBooking } from "@/services/playerDashboard";
+import { getBooking } from "@/services/playerDashboard";
 import { format12h, shortDate } from "@/lib/dates";
-import { showEarnedToast } from "@/lib/rewardToast";
+import PayWithCard from "@/Components/PayWithCard";
 import {
   getMyRewards,
   MyRewards,
@@ -33,11 +32,11 @@ type Row = { id: string; booking: Held | null; error: string };
 const MultiCheckout = ({ ids }: { ids: string[] }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
-  const [confirming, setConfirming] = useState(false);
 
   // Reward points: preview per slot; the server decides each one at payment
   const [rewards, setRewards] = useState<MyRewards | null>(null);
   const [usePoints, setUsePoints] = useState(false);
+  const [paying, setPaying] = useState(false); // locks the points toggle
 
   useEffect(() => {
     getMyRewards().then(setRewards).catch(() => setRewards(null));
@@ -86,25 +85,6 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
   const payTotal = total - (usePoints ? plannedDiscount : 0);
   const allDone = rows.length > 0 && confirmed.length === rows.length;
 
-  const confirmAll = async () => {
-    setConfirming(true);
-    let failed = 0;
-    for (const r of payable) {
-      try {
-        const result = await confirmBooking(r.id, usePoints && Boolean(pointsPlan[r.id]));
-        showEarnedToast(result?.reward);
-      } catch {
-        failed += 1;
-      }
-    }
-    await load();
-    setConfirming(false);
-    if (failed > 0) {
-      toast.error(`${failed} slot${failed === 1 ? "" : "s"} could not be confirmed`);
-    } else {
-      toast.success("All slots confirmed");
-    }
-  };
 
   if (loading) {
     return (
@@ -204,10 +184,15 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
             </p>
           </div>
           {rewards && plannedPoints > 0 && (
-            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-mist/40 p-3">
+            <label
+              className={`mt-4 flex items-start gap-3 rounded-2xl border border-line bg-mist/40 p-3 ${
+                paying ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={usePoints}
+                disabled={paying}
                 onChange={(e) => setUsePoints(e.target.checked)}
                 className="mt-1 h-4 w-4 accent-forest"
               />
@@ -222,13 +207,12 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
               </span>
             </label>
           )}
-          <button type="button" onClick={confirmAll} disabled={confirming} className="btn-primary mt-4 w-full">
-            {confirming
-              ? "Processing..."
-              : payable.length === 1
-                ? "Confirm booking"
-                : `Confirm ${payable.length} bookings`}
-          </button>
+          <PayWithCard
+            bookingIds={payable.map((r) => r.id)}
+            usePoints={usePoints && plannedPoints > 0}
+            label={`Pay Rs ${payTotal.toLocaleString()}`}
+            onBusyChange={setPaying}
+          />
         </>
       ) : (
         <div className="mt-4 rounded-2xl bg-mist/60 px-4 py-3 text-sm text-muted">

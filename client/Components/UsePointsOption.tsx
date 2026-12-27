@@ -14,6 +14,8 @@ type Props = {
   pricePKR: number;
   checked: boolean;
   onChange: (checked: boolean, discountPKR: number) => void;
+  // true while a payment is opening: the choice is locked in
+  disabled?: boolean;
   // "dark" for use on dark cards
   tone?: "light" | "dark";
 };
@@ -24,6 +26,7 @@ export default function UsePointsOption({
   pricePKR,
   checked,
   onChange,
+  disabled = false,
   tone = "light",
 }: Props) {
   const [rewards, setRewards] = useState<MyRewards | null>(null);
@@ -59,13 +62,14 @@ export default function UsePointsOption({
 
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 ${
-        tone === "dark" ? "border-white/20 bg-white/10" : "border-line bg-mist/40"
-      }`}
+      className={`flex items-start gap-3 rounded-2xl border p-3 ${
+        disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+      } ${tone === "dark" ? "border-white/20 bg-white/10" : "border-line bg-mist/40"}`}
     >
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked, discountPKR)}
         className="mt-1 h-4 w-4 accent-forest"
       />

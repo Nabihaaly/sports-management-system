@@ -66,7 +66,7 @@ const MAX_LENGTH = 1000;
 const GREETING: ChatMessage = {
   id: 0,
   from: "bot",
-  text: "Hi! I'm the Court Connect assistant. Ask me anything about bookings, split payments, tournaments or rewards.",
+  text: "Hi! I'm the Khiladi No.1 assistant. Ask me anything about bookings, split payments, tournaments or rewards.",
 };
 
 // Floating help chat, shown to logged-in users on every page.
@@ -138,7 +138,7 @@ export default function ChatWidget() {
                 Help
               </p>
               <p className="font-heading text-lg font-black uppercase leading-none">
-                Court Connect assistant
+                Khiladi No.1 assistant
               </p>
             </div>
             <button

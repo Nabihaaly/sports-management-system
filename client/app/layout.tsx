@@ -4,6 +4,7 @@ import "./global.css";
 import { Toaster } from "react-hot-toast";
 import { SportsProvider } from "@/Context/SportsContext";
 import Navbar from "@/Components/Navbar";
+import SiteFooter from "@/Components/SiteFooter";
 import ChatWidget from "@/Components/ChatWidget";
 import AuthModals from "@/Components/AuthModals";
 
@@ -29,7 +30,7 @@ const dmSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Court Connect",
+  title: "Khiladi No.1",
   description: "Book any court. Find a rival at your level. Walk the court in 3D before you show up.",
 };
 
@@ -45,7 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }}
           />
           <Navbar />
-          {children}
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
           <AuthModals />
           <ChatWidget />
         </SportsProvider>

@@ -122,7 +122,8 @@ const VenueReviews = ({ venueId, onRatingChange }: { venueId: string; onRatingCh
                   aria-checked={stars === n}
                   aria-label={`${n} star${n === 1 ? "" : "s"}`}
                   onClick={() => setStars(n)}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border text-lg transition ${
+                  disabled={saving}
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border text-lg transition disabled:cursor-not-allowed disabled:opacity-60 ${
                     n <= stars ? "border-ink bg-ink text-lime" : "border-line bg-white text-muted hover:border-ink"
                   }`}
                 >
@@ -136,6 +137,7 @@ const VenueReviews = ({ venueId, onRatingChange }: { venueId: string; onRatingCh
                 id="review-comment"
                 rows={3}
                 maxLength={500}
+                disabled={saving}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="How were the court, lights and staff?"

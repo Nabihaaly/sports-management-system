@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { raw } from 'express';
 
 
 async function bootstrap() {
@@ -9,8 +10,12 @@ async function bootstrap() {
     bodyParser: false, // Required for Better Auth
   });
 
+  // Safepay webhook: keep the body as raw bytes so its signature can be checked.
+  app.use('/payments/webhook', raw({ type: '*/*' }));
+
     app.enableCors({
-    origin: 'http://localhost:3000',
+    // The deployed frontend's address comes from .env (CLIENT_URL).
+    origin: process.env.CLIENT_URL || 'http://localhost:3000',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

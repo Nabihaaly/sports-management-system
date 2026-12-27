@@ -8,6 +8,7 @@ import BookingBox from "@/Components/BookingBox";
 import PhotoSlider from "@/Components/PhotoSlider";
 import Court3DViewer from "@/Components/Court3DViewer";
 import RatingBadge from "@/Components/RatingBadge";
+import FavoriteButton from "@/Components/FavoriteButton";
 import VenueReviews from "@/Components/VenueReviews";
 import VibeMatchDrawer from "@/Components/VibeMatchDrawer";
 import { useSports } from "@/Context/SportsContext";
@@ -147,6 +148,7 @@ const VenuePage = () => {
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
+                <FavoriteButton venueId={venue.id} variant="pill" />
                 <button type="button" onClick={share} className="btn-outline">Share</button>
                 <a href={mapsUrl} target="_blank" rel="noreferrer" className="btn-outline">Directions</a>
                 {venue.contactPhone && (
