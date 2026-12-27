@@ -1,7 +1,7 @@
 export async function getCurrentUser() {
   try {
     const response = await fetch(
-      "http://localhost:3001/auth/",
+      "/api/auth/",
       {
         method: "GET",
         credentials: "include",

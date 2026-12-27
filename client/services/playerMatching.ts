@@ -1,4 +1,4 @@
-const API = "http://localhost:3001";
+const API = "/api";
 
 export interface MatchedPlayer {
   userId: string;

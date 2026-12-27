@@ -20,7 +20,7 @@ export interface VenueApplication {
   };
 }
 
-const BASE = "http://localhost:3001/admin/venue-applications";
+const BASE = "/api/admin/venue-applications";
 
 export async function listApplications(status?: OwnerStatus) {
   const url = status ? `${BASE}?status=${status}` : BASE;

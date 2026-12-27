@@ -1,5 +1,5 @@
 // Go Live (player feature). All routes need a logged-in player.
-const API = "http://localhost:3001";
+const API = "/api";
 
 export type LiveVisibility = "FRIENDS" | "PUBLIC";
 

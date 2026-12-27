@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import DateStrip from "@/Components/DateStrip";
 import RatingBadge from "@/Components/RatingBadge";
+import FavoriteButton from "@/Components/FavoriteButton";
 import { listVenues, VenueSummary } from "@/services/publicVenues";
 import { capitalize, isISODate, lastBookableISO, shortDate, todayISO, weekdayOf } from "@/lib/dates";
 
@@ -158,6 +159,7 @@ const Explorer = () => {
             );
             return (
               <article key={v.id} className="flex flex-col overflow-hidden rounded-3xl border border-line bg-sand">
+                <div className="relative">
                 <Link href={venueHref} className="group relative block aspect-[16/10] overflow-hidden bg-forest">
                   {v.images?.[0] && (
                     <img
@@ -172,9 +174,11 @@ const Explorer = () => {
                       Up to {v.maxDiscountPercent}% off
                     </span>
                   )}
-                  <RatingBadge rating={v.rating} className="absolute right-4 top-4" />
+                  <RatingBadge rating={v.rating} className="absolute right-16 top-4" />
                   <p className="eyebrow absolute bottom-4 left-5 text-white/85">{v.city}</p>
                 </Link>
+                <FavoriteButton venueId={v.id} className="absolute right-4 top-4" />
+                </div>
 
                 <div className="flex flex-1 flex-col p-5">
                   <Link href={venueHref} className="hover:underline">

@@ -23,13 +23,14 @@ type Props = {
   isHost: boolean;
   hostUserId: string;
   title: string;
+  ending?: boolean;            // the "End stream" request is running: freeze End / Try again
   onEnd?: () => void;          // host pressed "End stream"
   onDisconnected?: () => void; // the room closed (host ended it, or the network dropped)
 };
 
 // One stream = one LiveKit room. The host publishes camera + mic;
 // everyone else only watches and can chat.
-const LiveRoom = ({ url, token, isHost, hostUserId, title, onEnd, onDisconnected }: Props) => {
+const LiveRoom = ({ url, token, isHost, hostUserId, title, ending = false, onEnd, onDisconnected }: Props) => {
   // Why the video server refused us (wrong keys, no network…). Without this the
   // page would just say "Connecting…" forever.
   const [failed, setFailed] = useState("");
@@ -48,12 +49,12 @@ const LiveRoom = ({ url, token, isHost, hostUserId, title, onEnd, onDisconnected
           </p>
         )}
         <div className="flex flex-wrap gap-2 pt-1">
-          <button type="button" onClick={() => setFailed("")} className="btn-primary">
+          <button type="button" onClick={() => setFailed("")} disabled={ending} className="btn-primary">
             Try again
           </button>
           {isHost && onEnd && (
-            <button type="button" onClick={onEnd} className="btn-danger">
-              End stream
+            <button type="button" onClick={onEnd} disabled={ending} className="btn-danger">
+              {ending ? "Ending…" : "End stream"}
             </button>
           )}
         </div>
@@ -72,7 +73,7 @@ const LiveRoom = ({ url, token, isHost, hostUserId, title, onEnd, onDisconnected
       onError={(e) => setFailed(e.message || "Unknown connection error")}
       onMediaDeviceFailure={() => toast.error("Allow camera and microphone access to go live")}
     >
-      <Inner isHost={isHost} hostUserId={hostUserId} title={title} onEnd={onEnd} />
+      <Inner isHost={isHost} hostUserId={hostUserId} title={title} ending={ending} onEnd={onEnd} />
       <RoomAudioRenderer />
     </LiveKitRoom>
   );
@@ -86,7 +87,7 @@ const pictureOf = (metadata?: string) => {
   }
 };
 
-const Inner = ({ isHost, hostUserId, title, onEnd }: Omit<Props, "url" | "token" | "onDisconnected">) => {
+const Inner = ({ isHost, hostUserId, title, ending = false, onEnd }: Omit<Props, "url" | "token" | "onDisconnected">) => {
   const state = useConnectionState();
   const participants = useParticipants();
   const viewers = participants.filter((p) => p.identity !== hostUserId);
@@ -168,8 +169,8 @@ const Inner = ({ isHost, hostUserId, title, onEnd }: Omit<Props, "url" | "token"
                 Flip camera
               </button>
             )}
-            <button type="button" onClick={onEnd} className="btn-danger ml-auto">
-              End stream
+            <button type="button" onClick={onEnd} disabled={ending} className="btn-danger ml-auto">
+              {ending ? "Ending…" : "End stream"}
             </button>
           </div>
         )}

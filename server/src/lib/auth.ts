@@ -35,10 +35,11 @@ export const auth = betterAuth({
     enabled: true, 
   }, 
 
-  trustedOrigins: [
-    "http://localhost:3000",
-  ],
+  // CLIENT_URL: the deployed frontend (e.g. https://khiladino1.vercel.app).
+  // AUTH_URL: where the browser reaches auth. In production that is the
+  // frontend too, because the frontend forwards /api/auth to this server.
+  trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
 
   secret: process.env.BETTER_AUTH_SECRET!,
-  baseURL: "http://localhost:3001",
+  baseURL: process.env.AUTH_URL || process.env.CLIENT_URL || "http://localhost:3001",
 });

@@ -2,27 +2,23 @@
 "use client";
 
 import RequireRole from '@/Components/RequireRole';
-import {
-  getBooking,
-  confirmBooking,
-  confirmSplitPayment,
-} from '../../services/playerDashboard';
+import { getBooking } from '../../services/playerDashboard';
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import MultiCheckout from "@/Components/MultiCheckout";
 import UsePointsOption from "@/Components/UsePointsOption";
-import { showEarnedToast } from "@/lib/rewardToast";
+import PayWithCard from "@/Components/PayWithCard";
 
 const CheckoutContent = () => {
   const bookingId = useSearchParams().get("bookingId");
 
   const [booking, setBooking] = useState<any>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
   // Reward points discount (preview; the server decides when paying)
   const [usePoints, setUsePoints] = useState(false);
+  const [paying, setPaying] = useState(false); // locks the points toggle
   const [pointsDiscount, setPointsDiscount] = useState(0);
 
   useEffect(() => {
@@ -32,31 +28,6 @@ const CheckoutContent = () => {
       .then(setBooking)
       .catch((e) => setError(e.message));
   }, [bookingId]);
-
-  const handleConfirm = async () => {
-    try {
-      setError("");
-      setLoading(true);
-
-      if (booking.bookingType === "SPLIT") {
-        // Record this participant's payment
-        const result = await confirmSplitPayment(booking.id, usePoints);
-        showEarnedToast(result?.reward);
-
-        // Fetch the complete updated booking again
-        const updatedBooking = await getBooking(booking.id);
-        setBooking(updatedBooking);
-      } else {
-        const updatedBooking = await confirmBooking(booking.id, usePoints);
-        showEarnedToast(updatedBooking?.reward);
-        setBooking(updatedBooking);
-      }
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Correct amount for the current participant
   const amount =
@@ -105,6 +76,7 @@ const CheckoutContent = () => {
       <UsePointsOption
         pricePKR={Number(amount ?? 0)}
         checked={usePoints}
+        disabled={paying}
         onChange={(checked, discount) => {
           setUsePoints(checked);
           setPointsDiscount(discount);
@@ -311,14 +283,13 @@ const CheckoutContent = () => {
               You have 20 minutes to complete your split booking payment.
             </p>
 
-            <button
-              type="button"
-              onClick={handleConfirm}
-              disabled={loading}
-              className="btn-primary mt-3 w-full"
-            >
-              {loading ? "Processing..." : `Pay ${payNowText}`}
-            </button>
+            <PayWithCard
+              share
+              bookingIds={[booking.id]}
+              usePoints={usePoints}
+              label={`Pay my share · ${payNowText}`}
+              onBusyChange={setPaying}
+            />
           </>
         )
       ) : (
@@ -329,18 +300,12 @@ const CheckoutContent = () => {
             Your slot is held for 10 minutes.
           </p>
 
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={loading}
-            className="btn-primary mt-3 w-full"
-          >
-            {loading
-              ? "Processing..."
-              : chosenDiscount > 0
-                ? `Confirm & pay ${payNowText}`
-                : "Confirm booking"}
-          </button>
+          <PayWithCard
+            bookingIds={[booking.id]}
+            usePoints={usePoints}
+            label={`Pay full · ${payNowText}`}
+            onBusyChange={setPaying}
+          />
         </>
       )}
     </div>

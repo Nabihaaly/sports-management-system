@@ -122,6 +122,18 @@ export class playerDashboardController {
     );
   }
 
+  // Creator withdraws a split booking while invitations are pending.
+  @Post('bookings/:id/withdraw')
+  withdrawSplitBooking(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+  ) {
+    return this.playerservice.withdrawSplitBooking(
+      session.user.id,
+      id,
+    );
+  }
+
   // Confirm an individual participant's payment.
   // Body (optional): { usePoints: true } to use reward points on this share.
   @Post('bookings/:id/pay')
@@ -135,6 +147,12 @@ export class playerDashboardController {
       id,
       { usePoints: body?.usePoints === true },
     );
+  }
+
+  // All my bookings (account page).
+  @Get('bookings')
+  getMyBookings(@Session() session: UserSession) {
+    return this.playerservice.getMyBookings(session.user.id);
   }
 
   // Keep this before GET bookings/:id.
