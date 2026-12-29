@@ -12,16 +12,12 @@ import SplashScreen from "@/Components/SplashScreen";
 // Fonts live in app/fonts (open-source, OFL licence), so the site never has to
 // download them from Google while building or running.
 
-// Rounded display headings
-const baloo = localFont({
-  variable: "--font-baloo",
+// Display headings: Bricolage Grotesque (variable weight)
+const bricolage = localFont({
+  variable: "--font-bricolage",
   display: "swap",
   src: [
-    { path: "./fonts/baloo-2-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/baloo-2-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/baloo-2-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/baloo-2-latin-700-normal.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/baloo-2-latin-800-normal.woff2", weight: "800", style: "normal" },
+    { path: "./fonts/bricolage-grotesque-latin-wght-normal.woff2", weight: "200 800", style: "normal" },
   ],
 });
 
@@ -40,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${baloo.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${dmSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -58,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Toaster
             position="top-center"
             toastOptions={{
-              style: { borderRadius: 999, background: "#1a232e", color: "#fff", fontSize: 14 },
+              style: { borderRadius: 999, background: "#13203a", color: "#fff", fontSize: 14 },
             }}
           />
           <Navbar />

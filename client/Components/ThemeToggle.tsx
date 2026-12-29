@@ -32,10 +32,10 @@ const ThemeToggle = ({ onHero = false }: { onHero?: boolean }) => {
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Light mode" : "Dark mode"}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-pill border transition ${
+      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-pill transition ${
         onHero
-          ? "border-white/30 bg-white/10 text-white backdrop-blur hover:border-white"
-          : "border-line bg-sand text-ink hover:border-ink"
+          ? "text-white/85 hover:bg-white/10 hover:text-white"
+          : "text-muted hover:bg-mist hover:text-ink"
       }`}
     >
       {dark ? (

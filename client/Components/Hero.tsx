@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import FeaturedVenues from "./FeaturedVenues";
+import {
+  getAvailableTournamentPackages,
+  TournamentPackageDetails,
+} from "@/services/Tournaments";
 import RacketBuddy from "./RacketBuddy";
 import { useSports } from "@/Context/SportsContext";
 
@@ -22,9 +26,25 @@ const OWNER_POINTS = [
 ];
 
 // Public landing (guests). Logged-in users are redirected by <HomeRedirect />.
+const TOUR_PHOTOS = ["/images/tour-1.jpg", "/images/tour-2.jpg", "/images/tour-3.jpg", "/images/tour-4.jpg"];
+
 const Hero = () => {
   const { setshowsignup } = useSports();
   const openSignup = () => setshowsignup(true);
+
+  // Upcoming tournaments (real data; guests without access just see the banner)
+  const [tournaments, setTournaments] = useState<TournamentPackageDetails[]>([]);
+  useEffect(() => {
+    getAvailableTournamentPackages()
+      .then((data: { tournamentPackages?: TournamentPackageDetails[] }) => {
+        const list = (data.tournamentPackages ?? [])
+          .filter((p) => p.status === "AVAILABLE")
+          .sort((a, b) => a.tournamentDate.localeCompare(b.tournamentDate))
+          .slice(0, 3);
+        setTournaments(list);
+      })
+      .catch(() => setTournaments([]));
+  }, []);
 
   // "Split the booking" demo slider — just arithmetic, no backend involved
   const [splitPlayers, setSplitPlayers] = useState(4);
@@ -47,144 +67,241 @@ const Hero = () => {
 
   return (
     <main className="flex-1">
-      {/* Intro strip */}
-      <section className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 pt-6">
-        <div className="max-w-sm">
-          <p className="text-sm leading-relaxed text-muted">
-            Book any court in Karachi, find a rival at your level, and split the
-            bill with friends.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/venues" className="btn-outline px-4 py-2 text-xs">Find a court</Link>
-            <a href="#rivals" className="btn-outline px-4 py-2 text-xs">Find a rival</a>
+      {/* Hero — full-bleed court photo, transparent navbar floats on top */}
+      <section className="relative h-svh min-h-[600px] w-full overflow-hidden bg-forest text-white">
+        <img
+          src="/images/cta-court.jpg"
+          alt="Racket and ball on a green court"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {/* navy tint + readability gradients */}
+        <div className="absolute inset-0 bg-forest-deep/50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-coal/60 via-transparent to-coal/70" />
+
+        <div className="relative flex h-full flex-col justify-between px-4 pb-8 pt-28 sm:px-10">
+          <div className="flex items-start justify-between gap-6">
+            {/* Headline */}
+            <div>
+              <h1 className="font-heading text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-8xl">
+                Game on,
+                <br />
+                <span className="text-lime">anytime.</span>
+              </h1>
+              <p className="mt-4 max-w-xs text-sm text-white/85">
+                Anytime, anywhere — book your favourite court in Karachi in
+                seconds, or split it with friends.
+              </p>
+            </div>
+
+            {/* Right-side mini nav (reference style) */}
+            <nav aria-label="Explore" className="hidden shrink-0 pt-10 text-right md:block">
+              <ul className="space-y-3 text-sm font-semibold">
+                {[
+                  { label: "Book a court", href: "/venues" },
+                  { label: "Find a rival", href: "#rivals" },
+                  { label: "3D courts", href: "#platforms" },
+                  { label: "List your venue", href: "/listYourVenue" },
+                ].map((l) => (
+                  <li key={l.label}>
+                    <Link
+                      href={l.href}
+                      className="group inline-flex items-center gap-2 text-white/85 transition hover:text-lime"
+                    >
+                      {l.label}
+                      <span className="text-lime transition group-hover:-translate-x-0.5" aria-hidden="true">
+                        ◂
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            {/* Quick book bar — glass strip with plain text + lime Book tag */}
+            <div className="flex w-full max-w-2xl flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
+              {[
+                { label: "Activity", value: "Rent a court" },
+                { label: "Location", value: "Karachi, Pakistan" },
+                { label: "Sports", value: `${SPORTS[0]}, ${SPORTS[1]} & more` },
+              ].map((item) => (
+                <div key={item.label} className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
+                    <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-white">{item.value}</p>
+                </div>
+              ))}
+              <Link
+                href="/venues"
+                className="ml-auto inline-flex items-center bg-lime py-2.5 pl-7 pr-6 text-sm font-bold text-coal transition hover:bg-lime-dark [clip-path:polygon(16px_0,100%_0,100%_100%,0_100%,0_50%)]"
+              >
+                Book
+              </Link>
+            </div>
+
+            {/* Khellu, bottom-right */}
+            <div className="relative hidden shrink-0 lg:block">
+              <span className="absolute -left-24 top-2 rounded-2xl rounded-br-none bg-cream px-3 py-2 text-xs font-semibold text-ink">
+                Scene on hai!
+              </span>
+              <RacketBuddy pose="racket" className="h-32 w-auto text-white" />
+            </div>
           </div>
         </div>
-        <p
-          lang="ur"
-          dir="rtl"
-          className="hidden font-heading text-2xl font-bold text-ink sm:block"
-        >
-          اب کھیل جمے گا
-        </p>
       </section>
 
-      {/* Hero board */}
       <section className="mx-auto w-full max-w-6xl px-4 pt-5">
-        <div className="relative overflow-hidden rounded-3xl bg-forest text-white">
-          {/* court lines */}
-          <svg
-            className="absolute inset-0 h-full w-full opacity-20"
-            viewBox="0 0 1000 480"
-            preserveAspectRatio="none"
-            fill="none"
-            stroke="#C3EF29"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <rect x="60" y="90" width="880" height="360" rx="8" />
-            <line x1="500" y1="90" x2="500" y2="450" />
-            <circle cx="500" cy="270" r="70" />
-            <rect x="60" y="180" width="130" height="180" />
-            <rect x="810" y="180" width="130" height="180" />
-          </svg>
-
-          <div className="relative px-6 pb-6 pt-10 sm:px-10 sm:pt-14">
-            <div className="flex items-end justify-between gap-6">
-              <h1 className="font-heading text-[17vw] font-extrabold leading-[0.9] tracking-tight sm:text-8xl lg:text-9xl">
-                ab khel
-                <br />
-                <span className="text-lime">jamega</span>
-              </h1>
-              <div className="relative hidden shrink-0 sm:block">
-                <span className="absolute -left-28 -top-10 rounded-2xl rounded-br-none bg-cream px-3 py-2 text-xs font-semibold text-ink">
-                  Padel? Scene on hai!
-                </span>
-                <RacketBuddy pose="racket" className="h-44 w-auto text-white" />
-              </div>
+        {/* How it works — three stat-style cards (photo / navy / lime) */}
+        <ol className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {/* 01 — photo card */}
+          <li className="relative min-h-[260px] overflow-hidden rounded-3xl p-6 text-white">
+            <img src="/images/steps-ball.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-coal/85 via-coal/30 to-coal/20" />
+            <div className="relative flex h-full flex-col">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">Step one</p>
+              <p className="mt-auto font-heading text-6xl font-extrabold leading-none">
+                01<span className="text-lime">.</span>
+              </p>
+              <p className="mt-2 font-heading text-2xl font-extrabold leading-tight tracking-tight">Find a venue</p>
+              <p className="mt-1 text-sm text-white/80">Browse approved courts by sport and area.</p>
             </div>
+          </li>
 
-            {/* sport chips */}
-            <div className="mt-8 flex flex-wrap gap-2">
-              {SPORTS.map((s) => (
-                <Link
-                  key={s}
-                  href={`/venues?sport=${encodeURIComponent(s)}`}
-                  className="inline-flex items-center gap-2 rounded-pill border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:border-lime hover:text-lime"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
-                  {s}
-                </Link>
+          {/* 02 — navy card */}
+          <li className="flex min-h-[260px] flex-col rounded-3xl bg-forest p-6 text-white">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Step two</p>
+            <p className="mt-auto font-heading text-6xl font-extrabold leading-none">
+              02<span className="text-lime">.</span>
+            </p>
+            <p className="mt-2 font-heading text-2xl font-extrabold leading-tight tracking-tight">Lock your slot</p>
+            <p className="mt-1 text-sm text-white/70">Pick a day and time. See what&apos;s free right now.</p>
+            <div className="mt-4 flex gap-1.5" aria-hidden="true">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <span key={i} className={`h-1.5 flex-1 rounded-full ${i < 7 ? "bg-lime" : "bg-white/20"}`} />
               ))}
             </div>
-          </div>
-        </div>
+          </li>
 
-        {/* How it works — three cards, middle one dark */}
-        <ol className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li
-              key={s.n}
-              className={`rounded-3xl p-6 ${
-                i === 1 ? "bg-forest text-white" : "border border-line bg-sand text-ink"
-              }`}
-            >
-              {/* tiny illustration */}
-              {i === 0 && (
-                <svg viewBox="0 0 120 56" className="h-14 w-auto" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                  <rect x="4" y="8" width="48" height="40" rx="6" />
-                  <line x1="28" y1="8" x2="28" y2="48" />
-                  <rect x="68" y="8" width="48" height="40" rx="6" />
-                  <circle cx="92" cy="28" r="9" />
-                </svg>
-              )}
-              {i === 1 && (
-                <p className="inline-flex rounded-2xl bg-cream px-4 py-1.5 font-heading text-3xl font-extrabold text-ink">
-                  8:00
-                </p>
-              )}
-              {i === 2 && (
-                <svg viewBox="0 0 120 56" className="h-14 w-auto" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                  <line x1="60" y1="10" x2="60" y2="52" />
-                  <path d="M10 52 h100" />
-                  <circle cx="30" cy="22" r="8" fill="#C3EF29" stroke="none" />
-                  <path d="M38 26 q18 14 36 18" strokeDasharray="2 6" />
-                </svg>
-              )}
-              <p className="mt-4 font-heading text-2xl font-extrabold leading-tight tracking-tight">
-                {s.title}
-              </p>
-              <p className={`mt-1.5 text-sm ${i === 1 ? "text-white/70" : "text-muted"}`}>{s.text}</p>
-            </li>
-          ))}
+          {/* 03 — lime card */}
+          <li className="flex min-h-[260px] flex-col rounded-3xl bg-lime p-6 text-coal">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coal/60">Step three</p>
+            <p className="mt-auto font-heading text-6xl font-extrabold leading-none">03.</p>
+            <p className="mt-2 font-heading text-2xl font-extrabold leading-tight tracking-tight">Show up and play</p>
+            <p className="mt-1 text-sm text-coal/75">Book alone, or share the cost with friends.</p>
+          </li>
         </ol>
       </section>
 
       {/* Venues */}
       <section id="bookings" className="scroll-mt-20 py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="page-title">Aaj kahan khelein?</h2>
-          <FeaturedVenues limit={3} />
-          <div className="mt-6">
-            <Link href="/venues" className="btn-outline">See all venues</Link>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow">Venues</p>
+              <h2 className="page-title mt-1">Aaj kahan <span className="rounded-2xl bg-lime px-2 text-coal">khelein?</span></h2>
+            </div>
+            <Link href="/venues" className="btn-outline shrink-0">See all venues</Link>
           </div>
+          <FeaturedVenues limit={4} />
+        </div>
+      </section>
+
+      {/* Upcoming tournaments */}
+      <section id="tournaments" className="scroll-mt-20 pb-14 sm:pb-16">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="text-center">
+            <p className="eyebrow text-lime">Upcoming tournaments</p>
+            <h2 className="page-title mx-auto mt-2 max-w-2xl">
+              The next big moment <span className="text-lime">starts here.</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-sm text-muted">
+              Venue-hosted tournaments you can book for your team — courts, timings and
+              price locked in one package.
+            </p>
+          </div>
+
+          {tournaments.length > 0 ? (
+            <>
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {tournaments.map((tp, i) => {
+                  const d = new Date(tp.tournamentDate);
+                  return (
+                    <article
+                      key={tp.id}
+                      className="group relative flex min-h-[320px] flex-col justify-end overflow-hidden rounded-3xl bg-forest p-5 text-white"
+                    >
+                      <img
+                        src={TOUR_PHOTOS[i % TOUR_PHOTOS.length]}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-coal/90 via-coal/35 to-coal/10" />
+                      <span className="absolute left-4 top-4 rounded-2xl bg-cream px-3 py-2 text-center font-heading leading-none text-ink">
+                        <span className="block text-xl font-extrabold">{d.getDate()}</span>
+                        <span className="block text-[10px] font-bold uppercase tracking-wider">
+                          {d.toLocaleString("en", { month: "short" })}
+                        </span>
+                      </span>
+                      <div className="relative">
+                        <h3 className="font-heading text-2xl font-extrabold leading-tight tracking-tight">
+                          {tp.title}
+                        </h3>
+                        <p className="mt-1 text-xs text-white/75">
+                          {tp.venueName ? `${tp.venueName} · ` : ""}{tp.courtCount} court
+                          {tp.courtCount === 1 ? "" : "s"} · Rs {tp.pricePKR.toLocaleString()}
+                        </p>
+                        <Link
+                          href={`/player/tournaments/${tp.id}`}
+                          className="btn-accent mt-4 inline-flex px-4 py-2 text-xs"
+                        >
+                          View details
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="mt-6 text-center">
+                <Link href="/player/tournaments" className="btn-outline">View all tournaments</Link>
+              </div>
+            </>
+          ) : (
+            <div className="relative mt-8 overflow-hidden rounded-3xl bg-forest p-8 text-center text-white sm:p-12">
+              <img src="/images/tour-1.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+              <div className="relative">
+                <p className="font-heading text-3xl font-extrabold tracking-tight">
+                  Tournaments run all year.
+                </p>
+                <p className="mx-auto mt-2 max-w-sm text-sm text-white/75">
+                  Log in as a player to see what&apos;s open right now, or host one at your venue.
+                </p>
+                <Link href="/player/tournaments" className="btn-accent mt-5 inline-flex">
+                  See tournaments
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Find a rival */}
       <section id="rivals" className="scroll-mt-20 pb-14 sm:pb-16">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="grid gap-10 overflow-hidden rounded-3xl bg-forest p-6 text-white sm:p-10 md:grid-cols-[1.1fr_1fr] md:items-center">
+          <div className="grid gap-10 overflow-hidden rounded-3xl bg-lime p-6 text-coal sm:p-10 md:grid-cols-[1.1fr_1fr] md:items-center">
             <div>
               <h2 className="font-heading text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-5xl">
                 Never play
                 <br />
-                short a player.
+                <em>short</em> a player.
               </h2>
-              <p className="mt-4 max-w-sm text-sm text-white/75">
+              <p className="mt-4 max-w-sm text-sm text-coal/75">
                 Find people at your level, add them as friends and share the court
                 — and the cost.
               </p>
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-coal/55">
                 Your level
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -192,28 +309,28 @@ const Hero = () => {
                   <span
                     key={l}
                     className={`rounded-pill px-4 py-1.5 text-xs font-semibold ${
-                      i === 1 ? "bg-lime text-coal" : "border border-white/25 text-white"
+                      i === 1 ? "bg-coal text-lime" : "border border-coal/30 text-coal"
                     }`}
                   >
                     {l}
                   </span>
                 ))}
               </div>
-              <button type="button" onClick={openSignup} className="btn-accent mt-6">
+              <button type="button" onClick={openSignup} className="btn-primary mt-6">
                 Find your rival
               </button>
             </div>
 
             {/* You vs rival illustration */}
             <svg viewBox="0 0 320 180" className="mx-auto w-full max-w-sm" fill="none" aria-hidden="true">
-              <text x="70" y="24" fill="#fff" fontSize="15" fontWeight="700" textAnchor="middle">You</text>
-              <text x="250" y="24" fill="#fff" fontSize="15" fontWeight="700" textAnchor="middle">Rival</text>
-              <line x1="160" y1="30" x2="160" y2="170" stroke="#C3EF29" strokeWidth="3" strokeDasharray="4 10" />
-              <circle cx="70" cy="80" r="26" fill="#F8F9F4" />
-              <path d="M70 106 q-26 10 -26 54 h52 q0 -44 -26 -54z" fill="#F8F9F4" />
-              <circle cx="250" cy="80" r="26" fill="#F8F9F4" />
-              <path d="M250 106 q-26 10 -26 54 h52 q0 -44 -26 -54z" fill="#F8F9F4" />
-              <circle cx="160" cy="52" r="8" fill="#C3EF29" />
+              <text x="70" y="24" fill="#0a0f1f" fontSize="15" fontWeight="700" textAnchor="middle">You</text>
+              <text x="250" y="24" fill="#0a0f1f" fontSize="15" fontWeight="700" textAnchor="middle">Rival</text>
+              <line x1="160" y1="30" x2="160" y2="170" stroke="#0a0f1f" strokeWidth="3" strokeDasharray="4 10" />
+              <circle cx="70" cy="80" r="26" fill="#0a0f1f" />
+              <path d="M70 106 q-26 10 -26 54 h52 q0 -44 -26 -54z" fill="#0a0f1f" />
+              <circle cx="250" cy="80" r="26" fill="#0a0f1f" />
+              <path d="M250 106 q-26 10 -26 54 h52 q0 -44 -26 -54z" fill="#0a0f1f" />
+              <circle cx="160" cy="52" r="8" fill="#0a0f1f" />
             </svg>
           </div>
         </div>
@@ -222,21 +339,23 @@ const Hero = () => {
       {/* Split the booking — live little calculator */}
       <section className="pb-14 sm:pb-16">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="grid items-center gap-8 rounded-3xl border border-line bg-sand p-6 sm:p-8 md:grid-cols-[1fr_1.3fr]">
+          <div className="grid items-center gap-8 rounded-3xl bg-forest p-6 text-white sm:p-8 md:grid-cols-[1fr_1.3fr]">
             <div>
-              <h2 className="section-title">Split the booking</h2>
-              <p className="mt-2 max-w-xs text-sm text-muted">
+              <h2 className="font-heading text-2xl font-extrabold tracking-tight text-white">
+                Split the <span className="text-lime">booking.</span>
+              </h2>
+              <p className="mt-2 max-w-xs text-sm text-white/70">
                 Everyone pays their own share before the court is confirmed.
               </p>
             </div>
             <div>
-              <div className="flex items-center justify-between gap-4 text-sm font-semibold text-ink">
+              <div className="flex items-center justify-between gap-4 text-sm font-semibold text-white">
                 <span>
                   {splitPlayers} players on a Rs {DEMO_PRICE.toLocaleString()} court
                 </span>
-                <span className="font-heading text-3xl font-extrabold">
+                <span className="font-heading text-3xl font-extrabold text-lime">
                   Rs {Math.ceil(DEMO_PRICE / splitPlayers).toLocaleString()}
-                  <span className="ml-1 font-body text-xs font-medium text-muted">each</span>
+                  <span className="ml-1 font-body text-xs font-medium text-white/60">each</span>
                 </span>
               </div>
               <input
@@ -245,12 +364,12 @@ const Hero = () => {
                 max={6}
                 value={splitPlayers}
                 onChange={(e) => setSplitPlayers(Number(e.target.value))}
-                className="mt-4 w-full accent-ink"
+                className="mt-4 w-full accent-lime"
                 aria-label="Number of players"
               />
               <div className="mt-2 flex gap-1.5" aria-hidden="true">
                 {Array.from({ length: splitPlayers }).map((_, i) => (
-                  <RacketBuddy key={i} className="h-8 w-auto text-ink" />
+                  <RacketBuddy key={i} className="h-8 w-auto text-white" />
                 ))}
               </div>
             </div>
@@ -266,7 +385,7 @@ const Hero = () => {
               <h2 className="page-title">
                 Walk the court
                 <br />
-                before you
+                <span className="rounded-2xl bg-lime px-2 text-coal">before</span> you
                 <br />
                 drive there.
               </h2>
@@ -320,7 +439,7 @@ const Hero = () => {
               <h2 className="page-title">
                 Own a court?
                 <br />
-                Fill it.
+                <span className="rounded-2xl bg-lime px-2 text-coal">Fill it.</span>
               </h2>
               <p className="mt-3 max-w-sm text-sm text-muted">
                 Players find, preview and book your courts without a single phone
@@ -345,16 +464,22 @@ const Hero = () => {
       {/* Big CTA */}
       <section>
         <div className="relative overflow-hidden bg-forest px-4 pb-0 pt-16 text-center text-white sm:pt-20">
-          <h2 className="font-heading text-[16vw] font-extrabold leading-[0.85] tracking-tight sm:text-9xl">
+          <img
+            src="/images/hero-court.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover opacity-25"
+          />
+          <div className="absolute inset-0 bg-forest-deep/60" />
+          <h2 className="relative font-heading text-[16vw] font-extrabold leading-[0.85] tracking-tight sm:text-9xl">
             scene on <span className="text-lime">karo</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-sm text-white/75">
+          <p className="relative mx-auto mt-4 max-w-md text-sm text-white/75">
             Khellu is waiting on court — your next match is a click away.
           </p>
-          <button type="button" onClick={openSignup} className="btn-accent mt-6">
+          <button type="button" onClick={openSignup} className="btn-accent relative mt-6">
             Book your slot
           </button>
-          <div className="mt-8 flex justify-center">
+          <div className="relative mt-8 flex justify-center">
             <RacketBuddy pose="cheer" className="h-28 w-auto translate-y-2 text-white" />
           </div>
         </div>
