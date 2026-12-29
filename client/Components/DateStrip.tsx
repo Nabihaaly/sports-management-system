@@ -26,7 +26,7 @@ const DateStrip = ({ value, onChange, isDisabled, weeksAhead = 8 }: Props) => {
   const monthLabel = fromISO(days[0]).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
   const arrow =
-    "inline-flex h-8 w-8 items-center justify-center rounded-pill border border-line bg-white text-ink transition hover:bg-mist disabled:opacity-40";
+    "inline-flex h-8 w-8 items-center justify-center rounded-pill border border-line bg-sand text-ink transition hover:bg-mist disabled:opacity-40";
 
   return (
     <div>
@@ -69,10 +69,10 @@ const DateStrip = ({ value, onChange, isDisabled, weeksAhead = 8 }: Props) => {
               aria-label={d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
               className={`flex flex-col items-center rounded-2xl border px-1 py-2 transition ${
                 selected
-                  ? "border-ink bg-ink text-white"
+                  ? "border-ink bg-ink text-cream"
                   : disabled
                     ? "border-transparent bg-mist/50 text-muted/50"
-                    : "border-line bg-white text-ink hover:border-ink"
+                    : "border-line bg-sand text-ink hover:border-ink"
               }`}
             >
               <span className={`text-[10px] font-semibold uppercase tracking-wider ${selected ? "text-lime" : "text-muted"} ${disabled ? "text-muted/50" : ""}`}>

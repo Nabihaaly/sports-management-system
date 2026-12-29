@@ -1,40 +1,71 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Court Connect design tokens — "court club" look:
-   deep forest green + electric lime + warm off-white, condensed
-   uppercase display type, pill buttons, big rounded photo cards.
+   Khiladi No.1 design tokens.
+   Palette: Volt Lime #C3EF29 · Eggshell #F8F9F4 · Onyx #111111 ·
+   Deep Abyss #080E16 · Steel Navy #1A232E · Pure White #FFFFFF.
+   Light is the default; [data-theme="dark"] on <html> flips the same
+   token names to the night palette, so components don't know or care
+   which theme is on.
    ------------------------------------------------------------------ */
 @theme {
-  --color-forest: #0b3b2e;        /* primary dark surface (hero, dark cards) */
-  --color-forest-deep: #072a21;   /* darker forest (hover / gradients) */
-  --color-lime: #d9ff4f;          /* accent: CTA, active chips, highlights */
-  --color-lime-dark: #bfe63a;
-  --color-cream: #f3f1ea;         /* page background */
-  --color-sand: #ffffff;          /* card surface */
-  --color-mist: #e9e7df;          /* alt surface, inputs, skeletons */
-  --color-ink: #0f1a16;           /* primary text + black pill buttons */
-  --color-muted: #6f7a74;         /* secondary text */
-  --color-line: #e1dfd6;          /* borders */
-  --color-success: #1f7a4d;
-  --color-success-soft: #e3f3ea;
-  --color-warning: #a16a0b;
-  --color-warning-soft: #fbf1d9;
+  --color-forest: #1a232e;        /* strong surface (dark cards) — steel navy */
+  --color-forest-deep: #080e16;   /* deep abyss (hover / gradients) */
+  --color-lime: #c3ef29;          /* the accent: CTA, active chips, highlights */
+  --color-lime-dark: #aeda1c;
+  --color-cream: #f8f9f4;         /* page background — eggshell */
+  --color-sand: #ffffff;          /* card surface — pure white */
+  --color-mist: #edefe6;          /* alt surface, inputs, skeletons */
+  --color-ink: #111111;           /* primary text — onyx */
+  --color-muted: #5b6470;         /* secondary text — navy gray */
+  --color-line: #e2e5db;          /* borders */
+  --color-coal: #080e16;          /* always-dark: photo overlays, text on lime */
+  --color-success: #1e7a46;
+  --color-success-soft: #e4f2e6;
+  --color-warning: #9a6b00;
+  --color-warning-soft: #f7efd0;
   --color-danger: #c0392b;
-  --color-danger-soft: #fbe7e4;
+  --color-danger-soft: #fae6e1;
 
   /* legacy aliases (old palette names still used in a few places) */
-  --color-maroon: #0b3b2e;
-  --color-terracotta: #0b3b2e;
-  --color-terracotta-dark: #072a21;
-  --color-sun: #d9ff4f;
-  --color-teal: #1f7a4d;
-  --color-cream-dark: #e9e7df;
+  --color-maroon: #1a232e;
+  --color-terracotta: #1a232e;
+  --color-terracotta-dark: #080e16;
+  --color-sun: #c3ef29;
+  --color-teal: #1e7a46;
+  --color-cream-dark: #edefe6;
 
-  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-baloo), ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
   --radius-pill: 999px;
+}
+
+/* Dark theme: same token names, night palette (ThemeToggle flips it). */
+[data-theme="dark"] {
+  --color-forest: #1a232e;
+  --color-forest-deep: #080e16;
+  --color-lime: #c3ef29;
+  --color-lime-dark: #aeda1c;
+  --color-cream: #080e16;
+  --color-sand: #121a24;
+  --color-mist: #1a232e;
+  --color-ink: #f3f5f0;
+  --color-muted: #8d99a6;
+  --color-line: #243040;
+  --color-coal: #05080d;
+  --color-success: #74dba0;
+  --color-success-soft: #14301f;
+  --color-warning: #e3b95b;
+  --color-warning-soft: #322a14;
+  --color-danger: #ff8574;
+  --color-danger-soft: #38201b;
+  --color-maroon: #1a232e;
+  --color-terracotta: #1a232e;
+  --color-terracotta-dark: #080e16;
+  --color-sun: #c3ef29;
+  --color-teal: #74dba0;
+  --color-cream-dark: #1a232e;
 }
 
 html,
@@ -55,37 +86,36 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--color-ink);
-  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-mist) inset;
   transition: background-color 9999s ease-out;
 }
 
-/* Display type: condensed Archivo (variable width axis) */
+/* Display type: rounded Baloo headings */
 h1,
 h2,
 h3,
 .font-heading {
   font-family: var(--font-heading);
-  font-stretch: 82%;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 /* Reusable pieces */
 @layer components {
-  /* buttons */
+  /* buttons — dark pill in light theme, light pill in dark theme */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-pill bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-pill bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-forest disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-pill bg-lime px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-lime-dark disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-pill bg-lime px-5 py-2.5 text-sm font-semibold text-coal transition hover:bg-lime-dark disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-pill border border-ink/15 bg-transparent px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-pill border border-ink/20 bg-transparent px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-pill px-4 py-2 text-sm font-semibold text-muted transition hover:bg-mist hover:text-ink disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-pill border border-danger/40 px-5 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger hover:text-white disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-pill border border-danger/40 px-5 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger hover:text-cream disabled:opacity-50;
   }
 
   /* surfaces */
@@ -96,12 +126,12 @@ h3,
     @apply rounded-3xl bg-forest p-6 text-white;
   }
   .card-lime {
-    @apply rounded-3xl bg-lime p-6 text-ink;
+    @apply rounded-3xl bg-lime p-6 text-coal;
   }
 
   /* forms */
   .input {
-    @apply w-full rounded-2xl border border-transparent bg-mist/70 px-4 py-3 text-sm text-ink placeholder:text-muted/70 transition focus:border-ink focus:bg-white focus:outline-none disabled:opacity-60;
+    @apply w-full rounded-2xl border border-line bg-sand px-4 py-3 text-sm text-ink placeholder:text-muted/70 transition focus:border-ink focus:outline-none disabled:opacity-60;
   }
   .label {
     @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted;
@@ -112,21 +142,21 @@ h3,
     @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-muted;
   }
   .display {
-    @apply font-heading text-5xl font-black uppercase leading-[0.9] tracking-tight sm:text-7xl;
+    @apply font-heading text-5xl font-black leading-[0.95] tracking-tight sm:text-7xl;
   }
   .page-title {
-    @apply font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl;
+    @apply font-heading text-4xl font-black leading-[0.95] tracking-tight text-ink sm:text-5xl;
   }
   .section-title {
-    @apply font-heading text-2xl font-extrabold uppercase tracking-tight text-ink;
+    @apply font-heading text-2xl font-extrabold tracking-tight text-ink;
   }
 
   /* chips + badges */
   .chip {
-    @apply inline-flex items-center rounded-pill border border-line bg-white px-3 py-1 text-xs font-medium text-ink;
+    @apply inline-flex items-center rounded-pill border border-line bg-sand px-3 py-1 text-xs font-medium text-ink;
   }
   .chip-active {
-    @apply inline-flex items-center rounded-pill border border-lime bg-lime px-3 py-1 text-xs font-semibold text-ink;
+    @apply inline-flex items-center rounded-pill border border-lime bg-lime px-3 py-1 text-xs font-semibold text-coal;
   }
   .badge-success {
     @apply inline-flex items-center rounded-pill bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success;
@@ -148,9 +178,9 @@ h3,
 
   /* modals */
   .modal-backdrop {
-    @apply fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm;
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-coal/60 p-4 backdrop-blur-sm;
   }
   .modal {
-    @apply w-full max-w-md rounded-3xl bg-sand p-6 shadow-2xl;
+    @apply w-full max-w-md rounded-3xl border border-line bg-sand p-6 shadow-2xl;
   }
 }

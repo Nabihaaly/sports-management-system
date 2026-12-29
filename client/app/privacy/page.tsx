@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Privacy policy · Khiladi No.1" };
+export const metadata = { title: "Privacy policy · Khellu" };
 
 export default function PrivacyPage() {
   return (

@@ -246,7 +246,7 @@ const Page = () => {
                         handleVenueChange(e.target.value)
                       }
                       required
-                      className="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink outline-none focus:border-forest"
+                      className="w-full rounded-xl border border-line bg-sand px-4 py-3 text-sm text-ink outline-none focus:border-forest"
                     >
                       <option value="">
                         Select a venue

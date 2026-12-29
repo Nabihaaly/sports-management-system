@@ -7,20 +7,22 @@ import Navbar from "@/Components/Navbar";
 import SiteFooter from "@/Components/SiteFooter";
 import ChatWidget from "@/Components/ChatWidget";
 import AuthModals from "@/Components/AuthModals";
+import SplashScreen from "@/Components/SplashScreen";
 
 // Fonts live in app/fonts (open-source, OFL licence), so the site never has to
 // download them from Google while building or running.
 
-// Variable Archivo with the width axis → condensed display headings (font-stretch in CSS)
-const archivo = localFont({
-  variable: "--font-archivo",
+// Rounded display headings
+const baloo = localFont({
+  variable: "--font-baloo",
   display: "swap",
   src: [
-    { path: "./fonts/archivo-latin-wdth-normal.woff2", weight: "100 900", style: "normal" },
-    { path: "./fonts/archivo-latin-wdth-italic.woff2", weight: "100 900", style: "italic" },
+    { path: "./fonts/baloo-2-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/baloo-2-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/baloo-2-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/baloo-2-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/baloo-2-latin-800-normal.woff2", weight: "800", style: "normal" },
   ],
-  // tells the browser this file supports widths 62%–125% (needed for font-stretch)
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
 const dmSans = localFont({
@@ -30,19 +32,33 @@ const dmSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Khiladi No.1",
-  description: "Book any court. Find a rival at your level. Walk the court in 3D before you show up.",
+  title: "Khellu — your Khiladi No.1",
+  description: "Khellu — your Khellu. Book any court, find a rival at your level, split the bill with friends.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} ${dmSans.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${baloo.variable} ${dmSans.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Apply the saved theme before paint, so there is no light flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <SplashScreen />
         <SportsProvider>
           <Toaster
             position="top-center"
             toastOptions={{
-              style: { borderRadius: 999, background: "#0f1a16", color: "#fff", fontSize: 14 },
+              style: { borderRadius: 999, background: "#1a232e", color: "#fff", fontSize: 14 },
             }}
           />
           <Navbar />

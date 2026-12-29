@@ -7,7 +7,7 @@ const RatingBadge = ({ rating, className = "" }: { rating: Rating; className?: s
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-pill bg-ink px-2.5 py-1 text-xs font-semibold text-white ${className}`}
+      className={`inline-flex items-center gap-1 rounded-pill bg-ink px-2.5 py-1 text-xs font-semibold text-cream ${className}`}
       aria-label={`Rated ${rating.average} out of 5 from ${rating.count} review${rating.count === 1 ? "" : "s"}`}
     >
       <span className="text-lime" aria-hidden="true">★</span>

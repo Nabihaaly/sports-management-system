@@ -114,7 +114,7 @@ export default function PlayerTournamentsPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="bg-white border border-line rounded-2xl p-5 mb-8">
+          <div className="bg-sand border border-line rounded-2xl p-5 mb-8">
             <p className="text-red-600 font-medium">
               {error}
             </p>
@@ -130,7 +130,7 @@ export default function PlayerTournamentsPage() {
 
         {/* Empty State */}
         {!error && packages.length === 0 && (
-          <div className="bg-white border border-line rounded-3xl p-10 sm:p-16 text-center">
+          <div className="bg-sand border border-line rounded-3xl p-10 sm:p-16 text-center">
             <div className="w-16 h-16 bg-mist/60 rounded-2xl flex items-center justify-center mx-auto mb-5">
               <span className="text-3xl">🏆</span>
             </div>
@@ -152,7 +152,7 @@ export default function PlayerTournamentsPage() {
             {packages.map((item) => (
               <div
                 key={item.id}
-                className="card bg-white border border-line rounded-3xl overflow-hidden flex flex-col hover:shadow-lg transition-shadow duration-300"
+                className="card bg-sand border border-line rounded-3xl overflow-hidden flex flex-col hover:shadow-lg transition-shadow duration-300"
               >
                 {/* Card Header */}
                 <div className="p-6 border-b border-line">

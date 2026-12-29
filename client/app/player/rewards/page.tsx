@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import RequireRole from "@/Components/RequireRole";
+import RacketBuddy from "@/Components/RacketBuddy";
 import {
   getMyRewards,
   MyRewards,
@@ -88,41 +89,58 @@ function RewardsContent() {
         </div>
 
         <div className="card p-6">
-          <div className="flex items-center justify-between gap-3">
-            <p className="eyebrow">Your level</p>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${TIER_STYLES[tier]}`}
-            >
-              {tierLabel}
-            </span>
-          </div>
-
-          <p className="mt-3 text-sm text-muted">
+          <p className="font-heading text-3xl font-extrabold tracking-tight text-ink">
+            {tierLabel} level
+          </p>
+          <p className="mt-1 text-sm text-muted">
             {bookingCount} paid booking{bookingCount === 1 ? "" : "s"}
+            {nextTier
+              ? `. ${nextTier.bookingsNeeded} more for ${nextTier.label}.`
+              : ". Top level reached."}
           </p>
 
-          {nextTier ? (
-            <>
-              <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-mist">
-                <div
-                  className="h-full rounded-full bg-forest transition-all"
-                  style={{ width: `${nextTier.progressPercent}%` }}
-                />
+          {/* Bronze — Silver — Gold track, mascot stands at your progress */}
+          {(() => {
+            const idx = tiers.findIndex((row) => row.tier === tier);
+            const span = Math.max(1, tiers.length - 1);
+            const pct =
+              ((idx + (nextTier ? nextTier.progressPercent / 100 : 0)) / span) * 100;
+            return (
+              <div className="mt-20">
+                <div className="relative">
+                  <div
+                    className="absolute -top-14"
+                    style={{ left: `clamp(0%, ${pct}%, 100%)`, transform: "translateX(-50%)" }}
+                  >
+                    <RacketBuddy className="h-14 w-auto text-ink" />
+                  </div>
+                  <div className="h-1.5 rounded-full bg-mist" />
+                  <div
+                    className="absolute top-0 h-1.5 rounded-full bg-lime"
+                    style={{ width: `${pct}%` }}
+                  />
+                  <div className="absolute -top-[5px] flex w-full justify-between">
+                    {tiers.map((row, i) => (
+                      <span
+                        key={row.tier}
+                        className={`h-4 w-4 rounded-full border-2 border-ink ${
+                          i <= idx ? "bg-lime" : "bg-sand"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-3 flex justify-between text-xs font-semibold text-ink">
+                  {tiers.map((row) => (
+                    <span key={row.tier} className={row.tier === tier ? "" : "text-muted"}>
+                      {row.label}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-4 text-xs text-muted">Khellu levels up with you.</p>
               </div>
-              <p className="mt-2 text-sm font-medium text-ink">
-                {nextTier.bookingsNeeded} more booking
-                {nextTier.bookingsNeeded === 1 ? "" : "s"} for{" "}
-                {nextTier.label}
-              </p>
-            </>
-          ) : (
-            <>
-              <div className="mt-3 h-3 w-full rounded-full bg-forest" />
-              <p className="mt-2 text-sm font-medium text-ink">
-                Top level reached
-              </p>
-            </>
-          )}
+            );
+          })()}
         </div>
       </div>
 

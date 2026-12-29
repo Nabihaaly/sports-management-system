@@ -176,7 +176,7 @@ export default function VibeMatchDrawer({
               )}
 
               {!loading && error && /request to play/i.test(error) && (
-                <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
+                <div className="rounded-2xl border border-dashed border-stone-300 bg-sand p-8 text-center">
                   <p className="font-heading text-base font-bold text-stone-900">
                     Tell us when you want to play
                   </p>
@@ -207,7 +207,7 @@ export default function VibeMatchDrawer({
               )}
 
               {!loading && !error && matches.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
+                <div className="rounded-2xl border border-dashed border-stone-300 bg-sand p-8 text-center">
                   <p className="font-heading text-base font-bold text-stone-900">
                     No players found yet
                   </p>
@@ -225,7 +225,7 @@ export default function VibeMatchDrawer({
                     return (
                       <div
                         key={player.userId}
-                        className="rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-[#113b2d]/40"
+                        className="rounded-2xl border border-stone-200 bg-sand p-4 transition hover:border-[#113b2d]/40"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>

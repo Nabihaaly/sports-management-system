@@ -149,7 +149,7 @@ const Page = () => {
                 {cta(true)}
                 <a
                   href="#how"
-                  className="btn-outline border-white/30 text-white hover:border-white hover:bg-white hover:text-ink"
+                  className="btn-outline border-white/30 text-white hover:border-white hover:bg-sand hover:text-ink"
                 >
                   See how it works
                 </a>
@@ -189,12 +189,12 @@ const Page = () => {
               <li
                 key={b.title}
                 className={`rounded-3xl p-5 ${
-                  i === 1 ? "bg-lime text-ink" : i === 6 ? "bg-forest text-white" : "border border-line bg-sand"
+                  i === 1 ? "bg-lime text-coal" : i === 6 ? "bg-forest text-white" : "border border-line bg-sand"
                 }`}
               >
                 <span
                   className={`font-heading text-sm font-black ${
-                    i === 6 ? "text-lime" : i === 1 ? "text-ink/50" : "text-muted"
+                    i === 6 ? "text-lime" : i === 1 ? "text-coal/50" : "text-muted"
                   }`}
                 >
                   {String(i + 1).padStart(2, "0")}
@@ -202,7 +202,7 @@ const Page = () => {
                 <h3 className="mt-3 font-heading text-xl font-extrabold uppercase leading-tight tracking-tight">
                   {b.title}
                 </h3>
-                <p className={`mt-2 text-sm ${i === 6 ? "text-white/75" : i === 1 ? "text-ink/75" : "text-muted"}`}>
+                <p className={`mt-2 text-sm ${i === 6 ? "text-white/75" : i === 1 ? "text-coal/75" : "text-muted"}`}>
                   {b.text}
                 </p>
               </li>
@@ -222,10 +222,10 @@ const Page = () => {
             </p>
 
             <div className="card-lime mt-8">
-              <p className="eyebrow text-ink/60">Have this ready</p>
+              <p className="eyebrow text-coal/60">Have this ready</p>
               <ul className="mt-3 space-y-2">
                 {NEEDS.map((n) => (
-                  <li key={n} className="flex items-start gap-3 text-sm font-medium text-ink">
+                  <li key={n} className="flex items-start gap-3 text-sm font-medium text-coal">
                     <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-forest" aria-hidden="true" />
                     {n}
                   </li>
@@ -266,7 +266,7 @@ const Page = () => {
                 ["Pause when you need to", "Hide a venue without losing its bookings or history."],
                 ["Grow at your pace", "Add more courts and more venues under one account."],
               ].map(([title, text]) => (
-                <li key={title} className="rounded-2xl bg-white p-4">
+                <li key={title} className="rounded-2xl bg-sand p-4">
                   <p className="text-sm font-semibold text-ink">{title}</p>
                   <p className="mt-1 text-sm text-muted">{text}</p>
                 </li>

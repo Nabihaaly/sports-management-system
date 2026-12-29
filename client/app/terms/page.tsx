@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms of service · Khiladi No.1" };
+export const metadata = { title: "Terms of service · Khellu" };
 
 // Plain-language terms for a sports court booking platform.
 export default function TermsPage() {
@@ -14,9 +14,9 @@ export default function TermsPage() {
 
       <div className="card space-y-5 p-6 text-sm leading-relaxed text-ink sm:p-8">
         <section>
-          <h2 className="section-title">1. What Khiladi No.1 is</h2>
+          <h2 className="section-title">1. What Khellu is</h2>
           <p className="mt-2">
-            Khiladi No.1 is an online platform where players discover and book sports courts
+            Khellu is an online platform where players discover and book sports courts
             listed by independent venue owners in Pakistan, find other players, join tournaments
             and stream their matches. We provide the booking technology; the venues themselves
             are operated by their owners.

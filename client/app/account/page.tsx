@@ -380,7 +380,7 @@ const SettingsTab = ({ email }: { email: string }) => {
       <div className="card flex flex-wrap items-center justify-between gap-3 p-6">
         <div>
           <h3 className="section-title">Log out</h3>
-          <p className="mt-1 text-sm text-muted">Sign out of Khiladi No.1 on this device.</p>
+          <p className="mt-1 text-sm text-muted">Sign out of Khellu on this device.</p>
         </div>
         <Signout />
       </div>
@@ -456,7 +456,7 @@ const Account = () => {
                   onClick={() => goTo(t.id)}
                   aria-current={tab === t.id ? "page" : undefined}
                   className={`w-full rounded-pill px-4 py-2 text-left text-sm font-semibold transition lg:rounded-2xl ${
-                    tab === t.id ? "bg-ink text-white" : "text-muted hover:bg-mist hover:text-ink"
+                    tab === t.id ? "bg-ink text-cream" : "text-muted hover:bg-mist hover:text-ink"
                   }`}
                 >
                   {t.label}

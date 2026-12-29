@@ -63,7 +63,7 @@ const ImagePicker = ({ images, onChange, upload, max = 6 }: Props) => {
               className="h-full w-full rounded-2xl border border-line object-cover"
             />
             {i === 0 && (
-              <span className="absolute bottom-1.5 left-1.5 rounded-pill bg-lime px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-ink">
+              <span className="absolute bottom-1.5 left-1.5 rounded-pill bg-lime px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-coal">
                 Cover
               </span>
             )}
@@ -71,7 +71,7 @@ const ImagePicker = ({ images, onChange, upload, max = 6 }: Props) => {
               type="button"
               disabled={busy}
               onClick={() => handleRemove(url)}
-              className="absolute -right-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-pill bg-ink text-[10px] leading-none text-white transition hover:bg-danger disabled:opacity-50"
+              className="absolute -right-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-pill bg-ink text-[10px] leading-none text-cream transition hover:bg-danger disabled:opacity-50"
               aria-label="Remove photo"
             >
               ✕

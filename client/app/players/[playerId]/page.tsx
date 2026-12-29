@@ -107,7 +107,7 @@ const Page = () => {
                 className="flex flex-wrap items-center gap-3 rounded-3xl bg-forest p-4 text-white transition hover:bg-forest-deep sm:px-6"
               >
                 <span className="inline-flex items-center gap-1.5 rounded-pill bg-danger px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sand" /> Live
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-heading text-lg font-black uppercase leading-tight">

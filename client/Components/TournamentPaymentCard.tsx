@@ -151,7 +151,7 @@ export default function TournamentPaymentCard({
           type="button"
           onClick={handlePay}
           disabled={paying}
-          className="w-full rounded-xl bg-lime px-6 py-3 font-bold text-ink transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-xl bg-lime px-6 py-3 font-bold text-coal transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {paying
             ? "Processing..."
