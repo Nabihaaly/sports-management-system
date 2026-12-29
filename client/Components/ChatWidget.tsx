@@ -72,8 +72,16 @@ const GREETING: ChatMessage = {
 
 // Floating help chat, shown to logged-in users on every page.
 export default function ChatWidget() {
-  const { isLoggedIn } = useSports();
+  const { session } = useSports();
 
+  if (!session?.user) return null;
+
+  // The key gives every user their own chat: logging out or switching account
+  // starts a new one, so nobody sees the previous person's messages.
+  return <Chat key={session.user.id} />;
+}
+
+function Chat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [input, setInput] = useState("");
@@ -89,8 +97,6 @@ export default function ChatWidget() {
       behavior: "smooth",
     });
   }, [messages, sending, isOpen]);
-
-  if (!isLoggedIn) return null;
 
   const addMessage = (message: Omit<ChatMessage, "id">) =>
     setMessages((previous) => [
