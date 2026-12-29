@@ -20,7 +20,7 @@ export interface VenueApplication {
   };
 }
 
-const BASE = "/api/admin/venue-applications";
+const BASE = `${process.env.NEXT_PUBLIC_API_URL}/admin/venue-applications`;
 
 export async function listApplications(status?: OwnerStatus) {
   const url = status ? `${BASE}?status=${status}` : BASE;

@@ -1,5 +1,5 @@
 // Online card payment (Safepay). Keys live only on the server.
-const API = "/api";
+const API = process.env.NEXT_PUBLIC_API_URL;
 
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "NEEDS_REFUND";
 

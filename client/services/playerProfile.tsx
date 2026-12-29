@@ -41,7 +41,7 @@ export type UpdateProfileInput = Partial<
   Omit<PlayerProfile, "id" | "userId" | "isProfileComplete" | "area">
 >;
 
-const BASE = "/api/player-profile";
+const BASE = `${process.env.NEXT_PUBLIC_API_URL}/player-profile`;
 
 // All areas for the profile dropdown
 export async function getAreas(): Promise<{ areas: Area[] }> {
@@ -161,7 +161,7 @@ export async function getPublicProfile(
 }
 
   
-const FRIENDS_BASE = "/api/friends";
+const FRIENDS_BASE = `${process.env.NEXT_PUBLIC_API_URL}/friends`;
 
 export async function sendFriendRequest(profileId: string) {
   const response = await fetch(

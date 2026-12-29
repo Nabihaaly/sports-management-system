@@ -1,5 +1,5 @@
 // Public (no-login) venue data + reviews.
-const API = "/api";
+const API = process.env.NEXT_PUBLIC_API_URL;
 
 export type WeekDayName =
   | "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";

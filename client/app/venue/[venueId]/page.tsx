@@ -61,7 +61,7 @@ const VenuePage = () => {
     : null;
   const sports = venue ? Array.from(new Set(venue.courts.map((c) => c.sport))) : [];
   const mapsUrl = venue
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    ? `${process.env.NEXT_PUBLIC_MAPS_SEARCH_URL}?api=1&query=${encodeURIComponent(
         `${venue.venueName}, ${venue.address}, ${venue.city}`,
       )}`
     : "#";

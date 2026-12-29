@@ -27,7 +27,7 @@ export async function getApplicationStatus(): Promise<{
   status: ApplicationStatus | null;
   hasOwnerProfile?: boolean; // owner personal details already saved?
 }> {
-  const response = await fetch("/api/venue-application/status", {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/venue-application/status`, {
     method: "GET",
     credentials: "include",
   });
@@ -46,7 +46,7 @@ export async function createApplication(
   venueOwner: VenueOwnerInput | null,
   venueDetails: VenueDetailsInput,
 ) {
-  const response = await fetch("/api/venue-application", {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/venue-application`, {
     method: "POST",
     credentials: "include",
     headers: {
@@ -78,7 +78,7 @@ export async function createApplication(
 export async function uploadVenueImages(files: File[]): Promise<{ urls: string[] }> {
   const form = new FormData();
   files.forEach((f) => form.append("files", f));
-  const response = await fetch("/api/venue-application/images", {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/venue-application/images`, {
     method: "POST",
     credentials: "include",
     body: form, // Content-Type mat likho
@@ -92,7 +92,7 @@ export async function uploadVenueImages(files: File[]): Promise<{ urls: string[]
 }
 
 export async function setVenueImages(venueId: string, images: string[]) {
-  const response = await fetch(`/api/venue-application/${venueId}/images`, {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/venue-application/${venueId}/images`, {
     method: "PATCH",
     credentials: "include",
     headers: { "Content-Type": "application/json" },

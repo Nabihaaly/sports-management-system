@@ -1,4 +1,4 @@
-const API = "/api";
+const API = process.env.NEXT_PUBLIC_API_URL;
 
 export interface MatchedPlayer {
   userId: string;

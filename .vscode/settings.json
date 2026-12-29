@@ -1,5 +1,6 @@
 {
     "python.analysis.extraPaths": [
         "./Chatbot/src/chatbot"
-    ]
+    ],
+    "python.terminal.useEnvFile": true
 }

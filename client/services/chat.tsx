@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // Sends a message to the assistant (through NestJS, which checks the login
 // and forwards it to the Python chatbot).

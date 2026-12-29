@@ -1,5 +1,5 @@
 
-const API = "/api";
+const API = process.env.NEXT_PUBLIC_API_URL;
 
 // Every call sends the login cookie and throws the backend error message.
 async function request(path: string, options: RequestInit = {}) {

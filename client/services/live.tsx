@@ -1,5 +1,5 @@
 // Go Live (player feature). All routes need a logged-in player.
-const API = "/api";
+const API = process.env.NEXT_PUBLIC_API_URL;
 
 export type LiveVisibility = "FRIENDS" | "PUBLIC";
 

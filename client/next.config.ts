@@ -4,9 +4,8 @@ import type { NextConfig } from "next";
 // (/api/...), and Next forwards the call to the backend — so the login cookie
 // stays first-party in production too.
 //
-//   Development: leave API_PROXY_TARGET unset (defaults to localhost:3001).
-//   Production:  set API_PROXY_TARGET=https://your-backend-host
-const API_TARGET = process.env.API_PROXY_TARGET || "http://localhost:3001";
+// The address comes from API_PROXY_TARGET in .env.
+const API_TARGET = process.env.API_PROXY_TARGET;
 
 const nextConfig: NextConfig = {
   async rewrites() {

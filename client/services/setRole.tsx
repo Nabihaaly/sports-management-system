@@ -1,6 +1,6 @@
 export async function updateRole(role: string) {
   try {
-    const response = await fetch("/api/auth/setRole", {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/setRole`, {
       method: "PATCH",
       credentials: "include",
       headers: {

@@ -1,5 +1,5 @@
 // Saved ("favourite") venues — players only.
-const API = "/api";
+const API = process.env.NEXT_PUBLIC_API_URL;
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API}${path}`, { credentials: "include", ...options });

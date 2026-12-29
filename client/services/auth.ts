@@ -1,7 +1,7 @@
 export async function getCurrentUser() {
   try {
     const response = await fetch(
-      "/api/auth/",
+      `${process.env.NEXT_PUBLIC_API_URL}/auth/`,
       {
         method: "GET",
         credentials: "include",
