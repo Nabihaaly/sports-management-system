@@ -1,5 +1,4 @@
-// Adds 15 DUMMY venues (with courts and weekly slots) for demos and testing.
-// The venue names are made up. They are not real businesses.
+// Adds 15 Karachi venues (with courts and weekly slots) for the demo.
 //
 // Run from the server folder:
 //   node prisma/seed-venues.js owner@example.com    -> add the venues under this owner account
@@ -7,6 +6,10 @@
 //
 // Safe to run twice: a venue that is already there is skipped.
 // Every seeded venue has businessRegistration "SEED-…", which is how --remove finds them.
+//
+// NOTE: some venue names below are real Karachi places, used so the demo looks
+// believable. Prices, opening hours and slot times are our own estimates, not
+// the venues' real rates, and the photos are stock images, not their premises.
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 const { PrismaPg } = require('@prisma/adapter-pg');
@@ -17,7 +20,23 @@ const prisma = new PrismaClient({
 
 const ALL_DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 const NO_MONDAY = ALL_DAYS.filter((d) => d !== 'MONDAY');
-const IMG = (name) => `/images/venues/${name}.svg`; // pictures live in client/public/images/venues
+
+// Photos live in client/public/images (real stock photos + themed illustrations)
+const PIC = {
+  racketDark: '/images/hero-court.jpg', // racket + balls, floodlit court
+  courtGreen: '/images/cta-court.jpg', // racket + ball, green hard court
+  ballTeal: '/images/steps-ball.jpg', // ball with reflection
+  pitchNight: '/images/tour-1.jpg', // floodlit pitch from above
+  track: '/images/tour-2.jpg', // red running track
+  hardCourt: '/images/tour-3.jpg', // red + green court corner
+  pitchDay: '/images/tour-4.jpg', // grass pitch from above
+  padel: '/images/venues/padel.svg',
+  futsal: '/images/venues/futsal.svg',
+  cricket: '/images/venues/cricket.svg',
+  badminton: '/images/venues/badminton.svg',
+  basketball: '/images/venues/basketball.svg',
+  tennis: '/images/venues/tennis.svg',
+};
 
 // court: [name, sport, type, maxPlayers, price, usualPrice|null, open, close, minutes, days]
 const c = (courtName, sport, courtType, maxPlayers, price, usual, open, close, minutes = 60, days = ALL_DAYS) => ({
@@ -25,138 +44,146 @@ const c = (courtName, sport, courtType, maxPlayers, price, usual, open, close, m
 });
 
 const VENUES = [
+  // ---------- Nazimabad / North Nazimabad ----------
   {
-    name: 'Saahil Padel Club', city: 'Karachi', address: 'Block 4, Clifton',
-    size: '14,000 sq ft', description: 'Two glass padel courts a few minutes from the sea, with floodlights for night games.',
-    images: ['padel', 'tennis'],
+    name: 'KHA Legends Arena', address: 'Nazimabad', size: '24,000 sq ft',
+    description: 'Floodlit padel courts and a covered futsal turf, busy with evening leagues all week.',
+    images: [PIC.racketDark, PIC.padel],
     courts: [
-      c('Glass Court 1', 'Padel', 'OUTDOOR', 4, 4000, 5000, '08:00', '23:00'),
-      c('Glass Court 2', 'Padel', 'OUTDOOR', 4, 4500, null, '08:00', '23:00'),
+      c('Padel Court 1', 'Padel', 'OUTDOOR', 4, 5500, 6500, '08:00', '23:00'),
+      c('Padel Court 2', 'Padel', 'OUTDOOR', 4, 5000, null, '08:00', '23:00'),
+      c('Futsal Turf', 'Futsal', 'INDOOR', 12, 4500, null, '10:00', '23:00'),
     ],
   },
   {
-    name: 'Khel Ghar Arena', city: 'Karachi', address: 'Khayaban-e-Shahbaz, DHA Phase 6',
-    size: '22,000 sq ft', description: 'A multi-sport arena with a covered futsal pitch and a padel court side by side.',
-    images: ['futsal', 'padel'],
+    name: 'Moin Khan Cricket Academy', address: 'Block L, North Nazimabad', size: '35,000 sq ft',
+    description: 'Practice nets and a turf ground used by club sides and weekend tape-ball teams.',
+    images: [PIC.pitchDay, PIC.cricket],
     courts: [
-      c('Main Turf', 'Futsal', 'INDOOR', 12, 6000, 7000, '09:00', '23:00'),
-      c('Padel Box', 'Padel', 'OUTDOOR', 4, 3800, null, '09:00', '23:00'),
+      c('Practice Net 1', 'Cricket', 'OUTDOOR', 6, 2200, null, '07:00', '22:00'),
+      c('Practice Net 2', 'Cricket', 'OUTDOOR', 6, 2200, 2800, '07:00', '22:00'),
+      c('Turf Ground', 'Cricket', 'OUTDOOR', 22, 8000, null, '07:00', '22:00', 120),
     ],
   },
   {
-    name: 'Gol Maidan Futsal', city: 'Karachi', address: 'Block 13-D, Gulshan-e-Iqbal',
-    size: '18,000 sq ft', description: 'Two five-a-side turfs popular with evening leagues and university teams.',
-    images: ['futsal'],
+    name: 'Paposh Sports Arena', address: 'Paposh Nagar, Nazimabad', size: '16,000 sq ft',
+    description: 'Neighbourhood arena with a five-a-side turf and an open basketball court.',
+    images: [PIC.pitchNight, PIC.futsal],
     courts: [
-      c('Turf A', 'Futsal', 'OUTDOOR', 10, 4500, null, '10:00', '23:00'),
-      c('Turf B', 'Futsal', 'OUTDOOR', 10, 4000, 4800, '10:00', '23:00'),
+      c('Five-a-side Turf', 'Futsal', 'OUTDOOR', 10, 3800, 4500, '09:00', '23:00'),
+      c('Basketball Court', 'Basketball', 'OUTDOOR', 10, 2500, null, '09:00', '22:00'),
     ],
   },
   {
-    name: 'Sixer Nets', city: 'Karachi', address: 'Block H, North Nazimabad',
-    size: '9,000 sq ft', description: 'Cricket practice nets with bowling machines and a small tape-ball ground.',
-    images: ['cricket'],
+    name: 'Shuttle Hub Nazimabad', address: 'Block 3, Nazimabad', size: '7,500 sq ft',
+    description: 'Air-conditioned wooden-floor badminton courts, rackets available on rent.',
+    images: [PIC.hardCourt, PIC.badminton],
     courts: [
-      c('Practice Net 1', 'Cricket', 'OUTDOOR', 6, 2000, null, '08:00', '22:00'),
-      c('Tape-ball Ground', 'Cricket', 'OUTDOOR', 16, 5000, 6000, '08:00', '22:00', 120),
+      c('Court 1', 'Badminton', 'INDOOR', 4, 1600, null, '09:00', '23:00'),
+      c('Court 2', 'Badminton', 'INDOOR', 4, 1600, 2000, '09:00', '23:00'),
+    ],
+  },
+
+  // ---------- Gulshan-e-Iqbal / Dastagir / Sir Syed ----------
+  {
+    name: 'Powerplay Indoor Cricket', address: 'Block 10, Gulshan-e-Iqbal', size: '12,000 sq ft',
+    description: 'Indoor cricket arena open round the clock, with bowling machines and seating.',
+    images: [PIC.track, PIC.cricket],
+    courts: [
+      c('Indoor Pitch A', 'Cricket', 'INDOOR', 12, 3000, 3600, '00:00', '23:00'),
+      c('Indoor Pitch B', 'Cricket', 'INDOOR', 12, 2800, null, '00:00', '23:00'),
     ],
   },
   {
-    name: 'Shuttle Point', city: 'Karachi', address: 'Block 6, PECHS',
-    size: '8,000 sq ft', description: 'Indoor wooden-floor badminton courts with air conditioning.',
-    images: ['badminton'],
+    name: 'Dastagir Futsal Arena', address: 'Block 10-A, Dastagir, Gulshan-e-Iqbal', size: '18,000 sq ft',
+    description: 'Two turfs side by side — one covered, one open — popular for late-night games.',
+    images: [PIC.pitchNight, PIC.futsal],
     courts: [
-      c('Court 1', 'Badminton', 'INDOOR', 4, 1800, null, '09:00', '22:00'),
-      c('Court 2', 'Badminton', 'INDOOR', 4, 1800, 2200, '09:00', '22:00'),
+      c('Turf A (covered)', 'Futsal', 'INDOOR', 12, 4200, null, '10:00', '23:00'),
+      c('Turf B (open)', 'Futsal', 'OUTDOOR', 10, 3500, 4200, '10:00', '23:00'),
     ],
   },
   {
-    name: 'Baseline Sports Complex', city: 'Karachi', address: 'Precinct 10, Bahria Town',
-    size: '40,000 sq ft', description: 'A large complex with tennis, padel and futsal, plus parking and a cafe.',
-    images: ['tennis', 'padel', 'futsal'],
+    name: 'Sir Syed Sports Ground', address: 'University Road, near Sir Syed University, Gulshan-e-Iqbal',
+    size: '45,000 sq ft',
+    description: 'Large ground shared between cricket and football, with student rates in the mornings.',
+    images: [PIC.pitchDay, PIC.cricket],
     courts: [
-      c('Clay Court', 'Tennis', 'OUTDOOR', 4, 3000, null, '07:00', '22:00'),
-      c('Padel Court', 'Padel', 'OUTDOOR', 4, 3500, 4200, '07:00', '22:00'),
-      c('Seven-a-side Turf', 'Futsal', 'OUTDOOR', 14, 6500, null, '07:00', '22:00'),
+      c('Cricket Ground', 'Cricket', 'OUTDOOR', 22, 7000, 8500, '07:00', '21:00', 120),
+      c('Football Pitch', 'Football', 'OUTDOOR', 22, 7500, null, '07:00', '21:00', 120),
+    ],
+  },
+
+  // ---------- Rest of Karachi ----------
+  {
+    name: 'Padel Station', address: '2/197 DOHS Minwala, Karachi Cantonment', size: '13,000 sq ft',
+    description: 'Glass padel courts with off-peak morning rates and coaching on request.',
+    images: [PIC.courtGreen, PIC.padel],
+    courts: [
+      c('Glass Court 1', 'Padel', 'OUTDOOR', 4, 6500, 7500, '15:00', '23:00'),
+      c('Glass Court 2', 'Padel', 'OUTDOOR', 4, 4000, null, '07:00', '15:00'),
     ],
   },
   {
-    name: 'Johar Turf Club', city: 'Karachi', address: 'Block 15, Gulistan-e-Johar',
-    size: '16,000 sq ft', description: 'A neighbourhood turf for futsal and night cricket.',
-    images: ['futsal', 'cricket'],
+    name: 'Padel Grove', address: 'Korangi Creek Road', size: '15,000 sq ft',
+    description: 'Creek-side padel club with a lounge, racket rental and evening floodlights.',
+    images: [PIC.ballTeal, PIC.padel],
     courts: [
-      c('Futsal Turf', 'Futsal', 'OUTDOOR', 10, 3500, null, '10:00', '23:00'),
-      c('Night Cricket Pitch', 'Cricket', 'OUTDOOR', 14, 4000, 5000, '10:00', '23:00', 120),
+      c('Court A', 'Padel', 'OUTDOOR', 4, 6000, null, '17:00', '23:00'),
+      c('Court B', 'Padel', 'OUTDOOR', 4, 4000, 5000, '08:00', '17:00'),
     ],
   },
   {
-    name: 'Seaview Kickoff', city: 'Karachi', address: 'Sea View Road, DHA Phase 8',
-    size: '30,000 sq ft', description: 'A full-size football pitch and a hard tennis court with a sea breeze.',
-    images: ['futsal', 'tennis'],
+    name: 'Padel Park Karachi', address: 'Gulshan-e-Maymar Avenue, Scheme 33', size: '11,000 sq ft',
+    description: 'One of the city\u2019s cheaper padel spots, with a flat rate all day.',
+    images: [PIC.racketDark, PIC.padel],
     courts: [
-      c('Football Pitch', 'Football', 'OUTDOOR', 22, 9000, 11000, '08:00', '22:00', 120),
-      c('Hard Court', 'Tennis', 'OUTDOOR', 4, 2800, null, '08:00', '22:00'),
+      c('Padel Court', 'Padel', 'OUTDOOR', 4, 3500, 4200, '08:00', '23:00'),
     ],
   },
   {
-    name: 'Creekside Padel', city: 'Karachi', address: 'Korangi Creek Road, DHA Phase 7 Extension',
-    size: '11,000 sq ft', description: 'Padel-only club with coaching sessions in the mornings.',
-    images: ['padel'],
+    name: 'Elite Indoor Cricket', address: 'Block 8, Federal B Area, Gulberg Town', size: '10,000 sq ft',
+    description: 'Fully covered cricket arena, so games carry on through rain and the summer heat.',
+    images: [PIC.track, PIC.cricket],
     courts: [
-      c('Court A', 'Padel', 'OUTDOOR', 4, 3600, null, '07:00', '23:00'),
-      c('Court B', 'Padel', 'INDOOR', 4, 4200, 5000, '07:00', '23:00'),
+      c('Indoor Arena', 'Cricket', 'INDOOR', 12, 2800, null, '11:00', '23:00'),
+      c('Net Lane', 'Cricket', 'INDOOR', 6, 1800, 2200, '11:00', '23:00'),
     ],
   },
   {
-    name: 'Cantt Sports Yard', city: 'Karachi', address: 'Malir Cantt',
-    size: '20,000 sq ft', description: 'Open ground with a cricket pitch and an outdoor basketball court.',
-    images: ['cricket', 'basketball'],
+    name: 'Cric Indoor', address: 'Sector 15-A, Buffer Zone, North Karachi', size: '9,000 sq ft',
+    description: 'Indoor tape-ball arena that fills up with office teams on Friday nights.',
+    images: [PIC.hardCourt, PIC.cricket],
     courts: [
-      c('Cricket Ground', 'Cricket', 'OUTDOOR', 22, 7000, null, '08:00', '20:00', 120, NO_MONDAY),
-      c('Basketball Court', 'Basketball', 'OUTDOOR', 10, 2500, 3000, '08:00', '20:00', 60, NO_MONDAY),
+      c('Arena 1', 'Cricket', 'INDOOR', 12, 2500, 3000, '14:00', '23:00'),
     ],
   },
   {
-    name: 'Dhamaal Indoor Arena', city: 'Karachi', address: 'Block 10, Federal B Area',
-    size: '15,000 sq ft', description: 'Fully covered arena, so games go on in rain and summer heat.',
-    images: ['futsal', 'badminton'],
+    name: 'Maidan DHA', address: 'Nisar Shaheed Park Road, DHA Phase 4', size: '20,000 sq ft',
+    description: 'Open all night — a futsal turf and a cricket net under the same floodlights.',
+    images: [PIC.pitchNight, PIC.futsal],
     courts: [
-      c('Indoor Futsal', 'Futsal', 'INDOOR', 10, 5000, 6000, '10:00', '23:00'),
-      c('Badminton Court', 'Badminton', 'INDOOR', 4, 1500, null, '10:00', '23:00'),
+      c('Futsal Turf', 'Futsal', 'OUTDOOR', 10, 4000, null, '00:00', '23:00'),
+      c('Cricket Net', 'Cricket', 'OUTDOOR', 6, 2000, 2500, '00:00', '23:00'),
     ],
   },
   {
-    name: 'Hoop Adda', city: 'Karachi', address: 'Tariq Road, PECHS Block 2',
-    size: '7,000 sq ft', description: 'A single full-size basketball court with evening pick-up games.',
-    images: ['basketball'],
-    courts: [c('Full Court', 'Basketball', 'OUTDOOR', 10, 3000, null, '09:00', '23:00')],
-  },
-  {
-    name: 'Lahori Padel House', city: 'Lahore', address: 'Model Town',
-    size: '12,000 sq ft', description: 'Two padel courts with a lounge and racket rental.',
-    images: ['padel'],
+    name: 'Arena Karsaz', address: 'Karsaz Road, Faisal Cantonment', size: '30,000 sq ft',
+    description: 'Multi-sport complex with indoor basketball and badminton halls, plus parking.',
+    images: [PIC.hardCourt, PIC.basketball],
     courts: [
-      c('Court 1', 'Padel', 'OUTDOOR', 4, 4000, 4800, '08:00', '23:00'),
-      c('Court 2', 'Padel', 'OUTDOOR', 4, 4000, null, '08:00', '23:00'),
+      c('Basketball Hall', 'Basketball', 'INDOOR', 10, 3200, 4000, '13:00', '23:00'),
+      c('Badminton Hall 1', 'Badminton', 'INDOOR', 4, 1800, null, '13:00', '23:00'),
+      c('Badminton Hall 2', 'Badminton', 'INDOOR', 4, 1800, null, '13:00', '23:00'),
     ],
   },
   {
-    name: 'Zinda Dil Futsal Park', city: 'Lahore', address: 'Block G, Johar Town',
-    size: '19,000 sq ft', description: 'Futsal turf and a cricket net area with seating for friends.',
-    images: ['futsal', 'cricket'],
+    name: 'Creek Tennis Courts', address: 'DHA Phase 8, near Creek Marina', size: '22,000 sq ft',
+    description: 'Hard tennis courts by the water, coolest in the city after sunset.',
+    images: [PIC.courtGreen, PIC.tennis],
     courts: [
-      c('Futsal Turf', 'Futsal', 'OUTDOOR', 10, 4200, null, '10:00', '23:00'),
-      c('Cricket Net', 'Cricket', 'OUTDOOR', 6, 1800, 2200, '10:00', '23:00'),
-    ],
-  },
-  {
-    name: 'Margalla Racquet Club', city: 'Islamabad', address: 'F-11 Markaz',
-    size: '26,000 sq ft', description: 'Tennis, padel and badminton under the Margalla hills.',
-    images: ['tennis', 'padel', 'badminton'],
-    courts: [
-      c('Tennis Court', 'Tennis', 'OUTDOOR', 4, 3200, null, '07:00', '21:00'),
-      c('Padel Court', 'Padel', 'OUTDOOR', 4, 3800, 4500, '07:00', '21:00'),
-      c('Badminton Hall', 'Badminton', 'INDOOR', 4, 1600, null, '07:00', '21:00'),
+      c('Hard Court 1', 'Tennis', 'OUTDOOR', 4, 3000, null, '07:00', '22:00', 60, NO_MONDAY),
+      c('Hard Court 2', 'Tennis', 'OUTDOOR', 4, 3000, 3600, '07:00', '22:00', 60, NO_MONDAY),
     ],
   },
 ];
@@ -181,7 +208,7 @@ async function remove() {
   const { count } = await prisma.venueApplicationDetails.deleteMany({
     where: { businessRegistration: { startsWith: 'SEED-' } },
   });
-  console.log(`Removed ${count} seeded venue(s), with their courts and slots.`);
+  console.log(`Removed ${count} seeded venue(s), with their courts, slots and bookings.`);
 }
 
 async function add(email) {
@@ -218,8 +245,8 @@ async function add(email) {
         venueName: v.name,
         description: v.description,
         address: v.address,
-        city: v.city,
-        images: v.images.map(IMG),
+        city: 'Karachi',
+        images: v.images,
         businessRegistration: tag(i),
         sizeOfVenue: v.size,
         courtsPriceRange: `Rs ${Math.min(...prices).toLocaleString()} - ${Math.max(...prices).toLocaleString()}`,
@@ -238,14 +265,14 @@ async function add(email) {
             openingTime: court.open,
             closingTime: court.close,
             operatingDays: court.days,
-            images: [IMG(court.sport === 'Football' ? 'futsal' : court.sport.toLowerCase())],
+            images: v.images,
             availabilities: { create: weeklySlots(court) },
           })),
         },
       },
     });
     added += 1;
-    console.log(`added  ${v.name} (${v.city}, ${v.courts.length} court${v.courts.length === 1 ? '' : 's'})`);
+    console.log(`added  ${v.name} (${v.courts.length} court${v.courts.length === 1 ? '' : 's'})`);
   }
   console.log(`\nDone. Added ${added} venue(s) under ${email}.`);
 }

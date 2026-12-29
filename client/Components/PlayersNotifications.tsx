@@ -56,6 +56,10 @@ type SplitInvitation = {
 
 export default function PlayersNotifications() {
   const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  // "live now" is info-only: once the dropdown was opened, those stop counting
+  // in the badge (the list still shows them).
+  const seenLiveBadge = useRef<Set<string>>(new Set());
 
   // Existing friend request state
   const [friendRequests, setFriendRequests] = useState<
@@ -223,6 +227,33 @@ export default function PlayersNotifications() {
     }
   }, [isOpen]);
 
+  // Opened -> current "live now" entries count as seen for the badge.
+  useEffect(() => {
+    if (isOpen) {
+      liveFriends.forEach((s) => seenLiveBadge.current.add(s.id));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, liveFriends.length]);
+
+  // Close on outside click / Esc — standard dropdown behavior.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
   // Accept an existing friend request
   const handleAcceptFriendRequest = async (requestId: string) => {
     try {
@@ -304,20 +335,21 @@ export default function PlayersNotifications() {
     tournamentNotices.rejected.length +
     tournamentNotices.expired.length;
 
+  const unseenLive = liveFriends.filter((s) => !seenLiveBadge.current.has(s.id)).length;
   const totalNotifications =
     friendRequests.length +
     splitInvitations.length +
-    liveFriends.length +
+    unseenLive +
     tournamentNoticeCount +
     rewardNotices.length;
 
   return (
-    <div className="relative">
+    <div className="relative" ref={panelRef}>
       {/* Notification bell button */}
       <button
         type="button"
         onClick={() => setIsOpen((previous) => !previous)}
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-sand text-ink transition hover:bg-mist"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-pill text-muted transition hover:bg-mist hover:text-ink"
         aria-label="Notifications"
         aria-expanded={isOpen}
       >

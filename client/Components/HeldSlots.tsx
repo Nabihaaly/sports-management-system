@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { getHeldBookings, withdrawSplitBooking } from "@/services/playerDashboard";
@@ -24,6 +24,26 @@ type Held = {
 const HeldSlots = () => {
   const [bookings, setBookings] = useState<Held[]>([]);
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  // Close on outside click / Esc
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [withdrawingId, setWithdrawingId] = useState("");
@@ -70,14 +90,14 @@ const HeldSlots = () => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={panelRef}>
       <button
         type="button"
         onClick={toggle}
         aria-label="Held slots"
         title="Held slots"
         aria-expanded={open}
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-sand text-ink transition hover:border-ink"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-pill text-muted transition hover:bg-mist hover:text-ink"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

@@ -43,9 +43,8 @@ const Navbar = () => {
     useSports();
   const router = useRouter();
   const pathname = usePathname();
-  // The landing is a flat illustrated page now, so the navbar is the same
-  // light sticky bar everywhere. (pathname kept for future per-page tweaks)
-  const onHero = pathname === "/__never__";
+  // Landing has a full-bleed photo hero: the navbar floats transparent over it.
+  const onHero = pathname === "/";
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus | null>(null);
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
 
@@ -158,7 +157,7 @@ const Navbar = () => {
         {/* Logo → user ke role ka home */}
         <Link
           href={homeHref}
-          className={`inline-flex items-center gap-2 font-heading text-xl font-black uppercase tracking-tight ${
+          className={`inline-flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight ${
             onHero ? "text-white" : "text-ink"
           }`}
         >
@@ -187,7 +186,7 @@ const Navbar = () => {
         </ul>
 
         {/* Right side */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-0.5 sm:gap-1.5">
           <ThemeToggle onHero={onHero} />
           {/* Mobile menu toggle */}
           <button
@@ -221,7 +220,7 @@ const Navbar = () => {
                     href="/saved"
                     aria-label="Saved venues"
                     title="Saved venues"
-                    className="hidden h-10 w-10 items-center justify-center rounded-pill border border-line bg-sand text-ink transition hover:border-ink sm:inline-flex"
+                    className="hidden h-9 w-9 items-center justify-center rounded-pill text-muted transition hover:bg-mist hover:text-ink sm:inline-flex"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
@@ -237,21 +236,41 @@ const Navbar = () => {
                       aria-label="Account menu"
                       aria-haspopup="menu"
                       aria-expanded={acctOpen}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-pill ring-2 ring-lime transition hover:ring-ink"
+                      className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-pill border py-1 pl-1 pr-3 transition ${
+                        onHero
+                          ? "border-white/30 bg-white/10 backdrop-blur hover:border-white"
+                          : "border-line bg-sand hover:border-ink"
+                      }`}
                     >
-                      {picture ? (
-                        <img src={picture} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center bg-forest font-heading text-sm font-black uppercase text-lime">
-                          {session?.user?.name?.charAt(0) || "P"}
-                        </span>
-                      )}
+                      <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full">
+                        {picture ? (
+                          <img src={picture} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center bg-forest font-heading text-sm font-black uppercase text-lime">
+                            {session?.user?.name?.charAt(0) || "P"}
+                          </span>
+                        )}
+                      </span>
+                      {/* hamburger */}
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                        className={onHero ? "text-white" : "text-ink"}
+                      >
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                      </svg>
                     </button>
 
                     {acctOpen && (
                       <div
                         role="menu"
-                        className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-line bg-sand shadow-lg"
+                        className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-3xl border border-line bg-sand shadow-2xl"
                       >
                         {/* Who is signed in — clicking it also opens My account */}
                         <Link

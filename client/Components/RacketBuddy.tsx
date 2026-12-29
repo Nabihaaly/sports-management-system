@@ -120,7 +120,7 @@ const RacketBuddy = ({
       )}
 
       {/* head: plain oval (the character from the design) */}
-      <ellipse cx="80" cy="56" rx="38" ry="42" fill="#C3EF29" fillOpacity="0.14" />
+      <ellipse cx="80" cy="56" rx="38" ry="42" fill="#B5ED60" fillOpacity="0.14" />
       <ellipse cx="80" cy="56" rx="38" ry="42" />
 
       {/* cute dot eyes — the pupils follow the mouse; click = blink */}
@@ -138,7 +138,7 @@ const RacketBuddy = ({
       <path d="M72 76 Q81 85 90 76" />
 
       {/* neck = grip with tape stripes */}
-      <path d="M72 98 h16 v20 a8 8 0 0 1 -16 0 z" fill="#C3EF29" fillOpacity="0.25" />
+      <path d="M72 98 h16 v20 a8 8 0 0 1 -16 0 z" fill="#B5ED60" fillOpacity="0.25" />
       <path d="M72 98 v22 a8 8 0 0 0 16 0 V98" />
 
       {/* legs + feet */}

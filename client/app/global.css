@@ -9,33 +9,33 @@
    which theme is on.
    ------------------------------------------------------------------ */
 @theme {
-  --color-forest: #1a232e;        /* strong surface (dark cards) — steel navy */
-  --color-forest-deep: #080e16;   /* deep abyss (hover / gradients) */
-  --color-lime: #c3ef29;          /* the accent: CTA, active chips, highlights */
-  --color-lime-dark: #aeda1c;
-  --color-cream: #f8f9f4;         /* page background — eggshell */
-  --color-sand: #ffffff;          /* card surface — pure white */
-  --color-mist: #edefe6;          /* alt surface, inputs, skeletons */
-  --color-ink: #111111;           /* primary text — onyx */
-  --color-muted: #5b6470;         /* secondary text — navy gray */
-  --color-line: #e2e5db;          /* borders */
-  --color-coal: #080e16;          /* always-dark: photo overlays, text on lime */
+  --color-forest: #121a31;
+  --color-forest-deep: #0a0f1f;
+  --color-lime: #b5ed60;
+  --color-lime-dark: #a2dd4a;
+  --color-cream: #f6f1e6;
+  --color-sand: #ffffff;
+  --color-mist: #ece5d4;
+  --color-ink: #0a0f1f;
+  --color-muted: #565e70;
+  --color-line: #ded6c1;
+  --color-coal: #0a0f1f;
   --color-success: #1e7a46;
-  --color-success-soft: #e4f2e6;
+  --color-success-soft: #e4f0e2;
   --color-warning: #9a6b00;
-  --color-warning-soft: #f7efd0;
+  --color-warning-soft: #f5ecce;
   --color-danger: #c0392b;
-  --color-danger-soft: #fae6e1;
+  --color-danger-soft: #f8e3da;
 
   /* legacy aliases (old palette names still used in a few places) */
-  --color-maroon: #1a232e;
-  --color-terracotta: #1a232e;
-  --color-terracotta-dark: #080e16;
-  --color-sun: #c3ef29;
+  --color-maroon: #121a31;
+  --color-terracotta: #121a31;
+  --color-terracotta-dark: #0a0f1f;
+  --color-sun: #b5ed60;
   --color-teal: #1e7a46;
-  --color-cream-dark: #edefe6;
+  --color-cream-dark: #ece5d4;
 
-  --font-heading: var(--font-baloo), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
   --radius-pill: 999px;
@@ -43,29 +43,29 @@
 
 /* Dark theme: same token names, night palette (ThemeToggle flips it). */
 [data-theme="dark"] {
-  --color-forest: #1a232e;
-  --color-forest-deep: #080e16;
-  --color-lime: #c3ef29;
-  --color-lime-dark: #aeda1c;
-  --color-cream: #080e16;
-  --color-sand: #121a24;
-  --color-mist: #1a232e;
-  --color-ink: #f3f5f0;
-  --color-muted: #8d99a6;
-  --color-line: #243040;
-  --color-coal: #05080d;
+  --color-forest: #121a30;
+  --color-forest-deep: #070b17;
+  --color-lime: #b5ed60;
+  --color-lime-dark: #a2dd4a;
+  --color-cream: #0a0f1f;
+  --color-sand: #121a30;
+  --color-mist: #182238;
+  --color-ink: #f6f1e6;
+  --color-muted: #8e99af;
+  --color-line: #232f4a;
+  --color-coal: #05080f;
   --color-success: #74dba0;
-  --color-success-soft: #14301f;
+  --color-success-soft: #142e22;
   --color-warning: #e3b95b;
-  --color-warning-soft: #322a14;
+  --color-warning-soft: #2e2712;
   --color-danger: #ff8574;
-  --color-danger-soft: #38201b;
-  --color-maroon: #1a232e;
-  --color-terracotta: #1a232e;
-  --color-terracotta-dark: #080e16;
-  --color-sun: #c3ef29;
+  --color-danger-soft: #351d22;
+  --color-maroon: #121a30;
+  --color-terracotta: #121a30;
+  --color-terracotta-dark: #070b17;
+  --color-sun: #b5ed60;
   --color-teal: #74dba0;
-  --color-cream-dark: #1a232e;
+  --color-cream-dark: #182238;
 }
 
 html,
@@ -90,13 +90,20 @@ input:-webkit-autofill:focus {
   transition: background-color 9999s ease-out;
 }
 
-/* Display type: rounded Baloo headings */
+/* Display type: heavy grotesque headings (Archivo, full width) */
 h1,
 h2,
 h3,
 .font-heading {
   font-family: var(--font-heading);
-  letter-spacing: -0.01em;
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
+}
+
+/* Eyebrows / small labels: monospace, like the reference */
+.eyebrow,
+.label {
+  font-family: ui-monospace, "Cascadia Mono", "Roboto Mono", Consolas, monospace;
 }
 
 /* Reusable pieces */

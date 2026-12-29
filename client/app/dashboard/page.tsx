@@ -166,139 +166,119 @@ const Page = () => {
   return (
     <RequireRole role="PLAYER">
       <div className="page">
-        {/* Salam header */}
-        <div className="flex items-end justify-between gap-6 border-b border-line pb-6">
-          <div>
-            <h1 className="page-title">Salam, {firstName}</h1>
-            {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}.</p>}
-          </div>
-          <RacketBuddy className="hidden h-24 w-auto shrink-0 text-ink sm:block" />
-        </div>
+        {/* Salam header — photo banner, hero jaisa */}
+        <div className="relative overflow-hidden rounded-3xl bg-forest text-white">
+          <img
+            src="/images/hero-court.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-forest-deep/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-coal/80 via-transparent to-coal/30" />
 
-        {/* Next game + play requests */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-          {/* Next game card */}
-          <div className="flex flex-col justify-between rounded-3xl bg-forest p-6 text-white sm:p-8">
-            {loadingBookings ? (
-              <div className="h-32 animate-pulse rounded-2xl bg-white/10" />
-            ) : nextGame ? (
-              <>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
-                    {nextGame.bookingDate.slice(0, 10) === today ? "Today" : shortDate(nextGame.bookingDate)},{" "}
-                    {format12h(nextGame.startTime)}
-                  </p>
-                  <h2 className="mt-2 font-heading text-4xl font-extrabold leading-[0.95] tracking-tight">
-                    {nextGame.venueName}
-                  </h2>
-                  <p className="mt-2 text-sm text-white/75">
-                    {nextGame.sport} · {nextGame.courtName}
-                    {nextGame.bookingType === "SPLIT" ? " · split booking" : ""}
-                  </p>
-                </div>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  <Link href={`/venue/${nextGame.venueId}`} className="btn-accent">
-                    Venue details
-                  </Link>
-                  <Link
-                    href="/account?tab=bookings"
-                    className="btn-outline border-white/30 text-white hover:border-white hover:bg-white/10 hover:text-white"
-                  >
-                    All my bookings
-                  </Link>
-                </div>
-              </>
-            ) : needsPayment.length > 0 ? (
-              <>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime">
-                    Payment pending
-                  </p>
-                  <h2 className="mt-2 font-heading text-4xl font-extrabold leading-[0.95] tracking-tight">
-                    {needsPayment[0].venueName}
-                  </h2>
-                  <p className="mt-2 text-sm text-white/75">
-                    {shortDate(needsPayment[0].bookingDate)} · {format12h(needsPayment[0].startTime)} ·{" "}
-                    {needsPayment[0].courtName}
-                  </p>
-                </div>
-                <div className="mt-6">
-                  <Link href={`/checkout?bookingId=${needsPayment[0].id}`} className="btn-accent">
-                    Pay{needsPayment[0].amountPKR ? ` your Rs ${needsPayment[0].amountPKR.toLocaleString()}` : " now"}
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
-                    No game booked
-                  </p>
-                  <h2 className="mt-2 font-heading text-4xl font-extrabold leading-[0.95] tracking-tight">
-                    Khellu is bored —
-                    <br />
-                    book a court!
-                  </h2>
-                </div>
-                <div className="mt-6">
-                  <Link href="/venues" className="btn-accent">Book a court</Link>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Want to play with you */}
-          <div>
-            <h2 className="section-title">Want to play with you</h2>
-            {loadingRequests ? (
-              <div className="mt-4 h-24 animate-pulse rounded-2xl bg-mist" />
-            ) : requests.length === 0 ? (
-              <p className="mt-4 rounded-2xl bg-mist/70 px-4 py-3 text-sm text-muted">
-                No new requests. Search players below and send one yourself.
-              </p>
-            ) : (
-              <ul className="mt-3 divide-y divide-line">
-                {requests.map((r) => {
-                  const p = r.sender.playerProfile;
-                  const name = p?.displayName || r.sender.name;
-                  const state = reqState[r.id];
-                  return (
-                    <li key={r.id} className="flex items-center gap-3 py-3">
-                      {p?.profilePicture ? (
-                        <img src={p.profilePicture} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-                      ) : (
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime font-heading text-lg font-extrabold text-coal">
-                          {name.charAt(0)}
-                        </span>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-ink">{name}</p>
-                        <p className="truncate text-xs text-muted">
-                          {p?.city || "Wants to be your friend"}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRequest(r, "accept")}
-                        disabled={!!state}
-                        className="btn-outline px-4 py-1.5 text-xs"
+          <div className="relative flex flex-col justify-between gap-8 px-6 py-8 sm:min-h-[300px] sm:px-10 sm:py-10">
+            <div className="flex items-start justify-between gap-6">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
+                  Player dashboard
+                </p>
+                <h1 className="mt-2 font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
+                  Salam,
+                  <br />
+                  <span className="text-lime">{firstName}.</span>
+                </h1>
+                {subtitle && <p className="mt-3 max-w-sm text-sm text-white/85">{subtitle}.</p>}
+              </div>
+              {/* Right-side list (hero style): what needs your attention */}
+              <nav aria-label="Your activity" className="hidden shrink-0 pt-2 text-right md:block">
+                <ul className="space-y-4 text-sm font-semibold">
+                  {(loadingBookings || loadingRequests
+                    ? [{ tag: "Loading", label: "…", href: "/dashboard" }]
+                    : [
+                        nextGame && {
+                          tag: "Next game",
+                          label: `${shortDate(nextGame.bookingDate)} · ${nextGame.venueName}`,
+                          href: "/account?tab=bookings",
+                        },
+                        needsPayment.length > 0 && {
+                          tag: "Payment pending",
+                          label: `${needsPayment.length} booking${needsPayment.length === 1 ? "" : "s"} — pay now`,
+                          href: `/checkout?bookingId=${needsPayment[0].id}`,
+                        },
+                        requests.length > 0 && {
+                          tag: "Play requests",
+                          label: `${requests.length} waiting for you`,
+                          href: "#find-players",
+                        },
+                        !nextGame &&
+                          needsPayment.length === 0 &&
+                          requests.length === 0 && {
+                            tag: "No game booked",
+                            label: "Khellu is bored — book a court!",
+                            href: "/venues",
+                          },
+                      ].filter(Boolean)
+                  ).map((item: any) => (
+                    <li key={item.tag}>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
+                        {item.tag}
+                      </p>
+                      <Link
+                        href={item.href}
+                        className="group mt-0.5 inline-flex max-w-[16rem] items-center gap-2 text-white/90 transition hover:text-lime"
                       >
-                        {state === "working" ? "…" : "Accept"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRequest(r, "decline")}
-                        disabled={!!state}
-                        aria-label={`Decline ${name}`}
-                        className="btn-ghost px-3 py-1.5 text-xs"
-                      >
-                        ✕
-                      </button>
+                        <span className="truncate">{item.label}</span>
+                        <span className="shrink-0 text-lime transition group-hover:-translate-x-0.5" aria-hidden="true">◂</span>
+                      </Link>
                     </li>
-                  );
-                })}
-              </ul>
-            )}
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            {/* glass stat bar (hero wali book-bar jaisi) */}
+            <div className="flex w-full max-w-2xl flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
+              {[
+                {
+                  label: "Next game",
+                  value: loadingBookings
+                    ? "…"
+                    : nextGame
+                      ? `${shortDate(nextGame.bookingDate)} · ${nextGame.venueName}`
+                      : "Nothing booked",
+                },
+                {
+                  label: "Requests",
+                  value: loadingRequests
+                    ? "…"
+                    : `${requests.length} waiting`,
+                },
+                {
+                  label: "To pay",
+                  value: loadingBookings
+                    ? "…"
+                    : `${needsPayment.length} booking${needsPayment.length === 1 ? "" : "s"}`,
+                },
+              ].map((item) => (
+                <div key={item.label} className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
+                    <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 max-w-[14rem] truncate text-sm font-semibold text-white">{item.value}</p>
+                </div>
+              ))}
+              <Link
+                href="/venues"
+                className="ml-auto inline-flex items-center bg-lime py-2.5 pl-7 pr-6 text-sm font-bold text-coal transition hover:bg-lime-dark [clip-path:polygon(16px_0,100%_0,100%_100%,0_100%,0_50%)]"
+              >
+                Book
+              </Link>
+            </div>
+            <RacketBuddy
+              pose="racket"
+              className="absolute bottom-6 right-8 hidden h-28 w-auto text-white lg:block"
+            />
           </div>
         </div>
 
