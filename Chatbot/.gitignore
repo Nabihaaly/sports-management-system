@@ -6,3 +6,6 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# Language model, downloaded by src/chatbot/embeddings.py
+models/

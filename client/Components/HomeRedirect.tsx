@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { useSports } from "@/Context/SportsContext";
 import { getHomeRoute } from "@/lib/redirectAfterAuth";
 
@@ -24,6 +25,21 @@ const HomeRedirect = () => {
       cancelled = true;
     };
   }, [isLoading, isLoggedIn, role, router]);
+
+  // Google sign in comes back here with ?error=... when it did not work.
+  useEffect(() => {
+    const error = new URLSearchParams(window.location.search).get("error");
+    if (!error) return;
+    if (error === "account_not_linked") {
+      toast.error("This email already has a password. Please sign in with your email and password.", {
+        id: "google-error",
+        duration: 8000,
+      });
+    } else if (error !== "access_denied") {
+      toast.error("Google sign in did not work. Please try again.", { id: "google-error" });
+    }
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   return null;
 };

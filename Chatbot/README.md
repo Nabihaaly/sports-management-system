@@ -37,6 +37,16 @@ shared secret.
 `server/.env` needs `CHATBOT_URL=http://localhost:8000` and the same
 `CHATBOT_INTERNAL_KEY`.
 
+Then install the packages and download the language model (about 240 MB, once):
+
+```powershell
+uv sync
+uv run python src/chatbot/embeddings.py
+```
+
+`RAG.ipynb` still uses the original packages. To run it, install its
+extra packages with `uv sync --group notebook`.
+
 ## Loading the knowledge base
 
 From `Chatbot/src/chatbot/`:
@@ -45,7 +55,8 @@ From `Chatbot/src/chatbot/`:
 uv run python Load.py
 ```
 
-It embeds `knowledge-base/**/*.md` with `intfloat/multilingual-e5-small` and
+It embeds `knowledge-base/**/*.md` with a low-memory version of
+`intfloat/multilingual-e5-small` (see `src/chatbot/embeddings.py`) and
 tags each chunk with `audience` (OWNER / PLAYER / ALL, from its folder). It
 inserts every time it runs, so clear the `documents` table first when
 re-loading, or you'll get duplicates.
@@ -65,3 +76,15 @@ Then start the NestJS server (`server/`) and the Next.js app (`client/`) as
 usual. Log in and use the 💬 button in the bottom-right corner.
 
 Check it's up: `GET http://localhost:8000/health` returns `{"status": "ok"}`.
+
+## Deploying on Render
+
+| Setting | Value |
+|---|---|
+| Root directory | `Chatbot` |
+| Build command | `uv sync --frozen && uv run --no-sync python src/chatbot/embeddings.py` |
+| Start command | `uv run --no-sync uvicorn chatbot.api:app --host 0.0.0.0 --port $PORT` |
+| Health check path | `/health` |
+
+Add the four variables from Setup, then set `CHATBOT_URL` on the NestJS
+service to this service's URL.

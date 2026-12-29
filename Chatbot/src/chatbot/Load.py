@@ -8,8 +8,9 @@ from langchain_community.document_loaders import (
     DirectoryLoader
 )
 from langchain_text_splitters import MarkdownHeaderTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import SupabaseVectorStore
+
+from chatbot.embeddings import SmallE5Embeddings
 
 load_dotenv()
 
@@ -63,13 +64,7 @@ def load_and_store_documents():
 
         chunks.extend(document_chunks)
 
-    embeddings = HuggingFaceEmbeddings(
-        model_name="intfloat/multilingual-e5-small",
-        encode_kwargs={
-            "normalize_embeddings": True,
-            "prompt": "passage: "
-        }
-    )
+    embeddings = SmallE5Embeddings()
 
     vectorstore = SupabaseVectorStore.from_documents(
         documents=chunks,

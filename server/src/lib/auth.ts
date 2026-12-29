@@ -35,6 +35,16 @@ export const auth = betterAuth({
     enabled: true, 
   }, 
 
+  // Google sends people back to <baseURL>/api/auth/callback/google, so that
+  // exact address must be added in the Google Cloud console.
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      prompt: "select_account",
+    },
+  },
+
   // CLIENT_URL: the deployed frontend (e.g. https://khiladino1.vercel.app).
   // AUTH_URL: where the browser reaches auth. In production that is the
   // frontend too, because the frontend forwards /api/auth to this server.

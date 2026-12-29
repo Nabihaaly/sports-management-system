@@ -5,6 +5,7 @@ import { useSports } from "@/Context/SportsContext";
 import { authClient } from "@/lib/auth-client";
 import { getHomeRoute } from "@/lib/redirectAfterAuth";
 import { useState } from "react";
+import GoogleButton from "./GoogleButton";
 import toast from "react-hot-toast";
 
 const Signin = () => {
@@ -64,8 +65,10 @@ const Signin = () => {
         </h2>
         <p className="mt-1 text-sm text-muted">Pick up where your last game left off.</p>
 
+        <GoogleButton />
+
         <form
-          className="mt-6 space-y-4"
+          className="mt-4 space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             handleSignin();

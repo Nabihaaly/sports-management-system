@@ -4,6 +4,7 @@ import { useState } from 'react';
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useSports } from "@/Context/SportsContext";
+import GoogleButton from "./GoogleButton";
 
 const Signup = () => {
     const [email,setemail] = useState("");
@@ -72,8 +73,10 @@ const Signup = () => {
         </h2>
         <p className="mt-1 text-sm text-muted">Book courts, find rivals, go live.</p>
 
+        <GoogleButton />
+
         <form
-          className="mt-6 space-y-4"
+          className="mt-4 space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             handlesignup();

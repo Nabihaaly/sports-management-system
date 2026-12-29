@@ -4,8 +4,9 @@ import os
 
 from supabase import create_client, Client
 from langchain_groq import ChatGroq
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import SupabaseVectorStore
+
+from chatbot.embeddings import SmallE5Embeddings
 
 load_dotenv()
 
@@ -17,17 +18,7 @@ supabase: Client = create_client(
     SUPABASE_KEY
 )
 
-embeddings = HuggingFaceEmbeddings(
-    model_name="intfloat/multilingual-e5-small",
-    encode_kwargs={
-        "normalize_embeddings": True,
-        "prompt": "passage: "
-    },
-    query_encode_kwargs={
-        "normalize_embeddings": True,
-        "prompt": "query: "
-    }
-)
+embeddings = SmallE5Embeddings()
 
 vectorstore = SupabaseVectorStore(
     client=supabase,
