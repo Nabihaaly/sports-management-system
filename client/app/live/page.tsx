@@ -26,9 +26,9 @@ const StreamCard = ({ s }: { s: LiveStream }) => {
           className="absolute inset-0 h-full w-full object-cover opacity-40 blur-sm transition duration-500 group-hover:scale-105"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-coal/80 via-coal/20 to-transparent" />
       <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-pill bg-danger px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sand" /> Live
       </span>
       <span className="absolute right-4 top-4 rounded-pill bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
         {liveSince(s.startedAt)}

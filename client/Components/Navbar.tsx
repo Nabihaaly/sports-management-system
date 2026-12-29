@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 import { useSports } from "@/Context/SportsContext";
@@ -10,6 +10,8 @@ import { getApplicationStatus, OwnerStatus } from "@/services/venueApplication";
 import Signout from "./Signout";
 import BookNowMenu from "./BookNowMenu";
 import HeldSlots from "./HeldSlots";
+import ThemeToggle from "./ThemeToggle";
+import RacketBuddy from "./RacketBuddy";
 import PlayersNotifications from "./PlayersNotifications";
 import { getProfile } from "@/services/playerProfile";
 
@@ -40,6 +42,10 @@ const Navbar = () => {
   const { setshowsignin, setshowsignup, session, isLoggedIn } =
     useSports();
   const router = useRouter();
+  const pathname = usePathname();
+  // The landing is a flat illustrated page now, so the navbar is the same
+  // light sticky bar everywhere. (pathname kept for future per-page tweaks)
+  const onHero = pathname === "/__never__";
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus | null>(null);
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
 
@@ -141,27 +147,37 @@ const Navbar = () => {
         : LINKS[role];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-cream/85 backdrop-blur">
+    <header
+      className={
+        onHero
+          ? "absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-coal/60 via-coal/20 to-transparent"
+          : "sticky top-0 z-40 border-b border-line bg-cream/85 backdrop-blur"
+      }
+    >
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
         {/* Logo → user ke role ka home */}
         <Link
           href={homeHref}
-          className="inline-flex items-center gap-2 font-heading text-xl font-black uppercase tracking-tight text-ink"
+          className={`inline-flex items-center gap-2 font-heading text-xl font-black uppercase tracking-tight ${
+            onHero ? "text-white" : "text-ink"
+          }`}
         >
-          <span className="inline-block h-2.5 w-2.5 rounded-sm bg-lime" aria-hidden="true" />
-          Khiladi No.1
+          <RacketBuddy pose="racket" className="h-9 w-auto" />
+          Khellu
         </Link>
 
         {/* Center links */}
         <ul className="hidden items-center gap-8 md:flex">
           {links.map((l) => (
             <li key={l.label}>
-              {l.href === "/venues" ? (
+              {l.href === "/venues" && !onHero ? (
                 <BookNowMenu />
               ) : (
                 <Link
                   href={l.href}
-                  className="text-sm font-medium text-muted transition hover:text-ink"
+                  className={`text-sm font-medium transition ${
+                    onHero ? "text-white/80 hover:text-white" : "text-muted hover:text-ink"
+                  }`}
                 >
                   {l.label}
                 </Link>
@@ -172,13 +188,16 @@ const Navbar = () => {
 
         {/* Right side */}
         <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle onHero={onHero} />
           {/* Mobile menu toggle */}
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Menu"
             aria-expanded={menuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink md:hidden"
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-pill border md:hidden ${
+              onHero ? "border-white/30 bg-white/10 text-white backdrop-blur" : "border-line bg-sand text-ink"
+            }`}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -202,7 +221,7 @@ const Navbar = () => {
                     href="/saved"
                     aria-label="Saved venues"
                     title="Saved venues"
-                    className="hidden h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink transition hover:border-ink sm:inline-flex"
+                    className="hidden h-10 w-10 items-center justify-center rounded-pill border border-line bg-sand text-ink transition hover:border-ink sm:inline-flex"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
@@ -232,7 +251,7 @@ const Navbar = () => {
                     {acctOpen && (
                       <div
                         role="menu"
-                        className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-line bg-white shadow-lg"
+                        className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-line bg-sand shadow-lg"
                       >
                         {/* Who is signed in — clicking it also opens My account */}
                         <Link
@@ -290,7 +309,10 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <button onClick={() => setshowsignin(true)} className="btn-ghost hidden sm:inline-flex">
+              <button
+                onClick={() => setshowsignin(true)}
+                className={`btn-ghost hidden sm:inline-flex ${onHero ? "text-white hover:bg-white/10 hover:text-white" : ""}`}
+              >
                 Login
               </button>
               <button onClick={() => setshowsignup(true)} className="btn-primary">
@@ -303,13 +325,19 @@ const Navbar = () => {
 
       {/* Mobile links */}
       {menuOpen && (
-        <ul className="space-y-1 border-t border-line px-4 py-3 md:hidden">
+        <ul
+          className={`space-y-1 border-t px-4 py-3 md:hidden ${
+            onHero ? "border-white/15 bg-coal/90 backdrop-blur" : "border-line"
+          }`}
+        >
           {links.map((l) => (
             <li key={l.label}>
               <Link
                 href={l.href}
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-2xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-mist"
+                className={`block rounded-2xl px-3 py-2.5 text-sm font-medium transition ${
+                  onHero ? "text-white hover:bg-white/10" : "text-ink hover:bg-mist"
+                }`}
               >
                 {l.label}
               </Link>
@@ -323,7 +351,9 @@ const Navbar = () => {
                   setMenuOpen(false);
                   setshowsignin(true);
                 }}
-                className="block w-full rounded-2xl px-3 py-2.5 text-left text-sm font-semibold text-ink transition hover:bg-mist"
+                className={`block w-full rounded-2xl px-3 py-2.5 text-left text-sm font-semibold transition ${
+                  onHero ? "text-white hover:bg-white/10" : "text-ink hover:bg-mist"
+                }`}
               >
                 Login
               </button>

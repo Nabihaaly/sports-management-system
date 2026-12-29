@@ -136,7 +136,7 @@ export default function MyTournamentOffersPage() {
         )}
 
         {!loading && error && (
-          <div className="rounded-2xl border border-line bg-white p-5">
+          <div className="rounded-2xl border border-line bg-sand p-5">
             <p className="font-medium text-red-600">{error}</p>
             <button
               type="button"

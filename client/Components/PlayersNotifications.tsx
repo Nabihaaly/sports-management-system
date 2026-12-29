@@ -317,7 +317,7 @@ export default function PlayersNotifications() {
       <button
         type="button"
         onClick={() => setIsOpen((previous) => !previous)}
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-white text-ink transition hover:bg-mist"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-sand text-ink transition hover:bg-mist"
         aria-label="Notifications"
         aria-expanded={isOpen}
       >
@@ -338,7 +338,7 @@ export default function PlayersNotifications() {
         </svg>
 
         {totalNotifications > 0 && (
-          <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-lime px-1 text-[11px] font-bold text-ink">
+          <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-lime px-1 text-[11px] font-bold text-coal">
             {totalNotifications}
           </span>
         )}
@@ -400,7 +400,7 @@ export default function PlayersNotifications() {
                         className="flex items-center gap-3 rounded-2xl bg-forest p-3 text-white transition hover:bg-forest-deep"
                       >
                         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-pill bg-danger px-2 py-1 text-[10px] font-bold uppercase tracking-wider">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sand" /> Live
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold">{hostName(s)}</span>

@@ -27,7 +27,7 @@ const PhotoSlider = ({ images, name }: Props) => {
   }
 
   const round =
-    "flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-lg text-ink transition hover:bg-white";
+    "flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-lg text-ink transition hover:bg-sand";
 
   return (
     <div className="grid gap-2 lg:grid-cols-[1fr_5.5rem]">
@@ -63,7 +63,7 @@ const PhotoSlider = ({ images, name }: Props) => {
           />
         ))}
 
-        <span className="absolute left-4 top-4 rounded-pill bg-ink/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-pill bg-coal/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
           {index + 1} / {count}
         </span>
 

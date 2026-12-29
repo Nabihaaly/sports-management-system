@@ -110,7 +110,7 @@ const CheckoutContent = () => {
   if (booking.status === "CONFIRMED") {
     return (
       <div className="card-dark p-6 text-center sm:p-10">
-        <span className="inline-flex items-center rounded-pill bg-lime px-3 py-1 text-xs font-semibold text-ink">
+        <span className="inline-flex items-center rounded-pill bg-lime px-3 py-1 text-xs font-semibold text-coal">
           Confirmed
         </span>
 
@@ -242,14 +242,14 @@ const CheckoutContent = () => {
 
         <div className="card-lime mt-6 flex items-center justify-between p-5">
           <div>
-            <p className="eyebrow text-ink/60">{amountLabel}</p>
+            <p className="eyebrow text-coal/60">{amountLabel}</p>
             {isSplit && booking.totalPricePKR != null && (
-              <p className="mt-1 text-xs text-ink/70">
+              <p className="mt-1 text-xs text-coal/70">
                 of Rs {Number(booking.totalPricePKR).toLocaleString()} total
               </p>
             )}
           </div>
-          <span className="font-heading text-3xl font-black uppercase tracking-tight text-ink">
+          <span className="font-heading text-3xl font-black uppercase tracking-tight text-coal">
             {amountText}
           </span>
         </div>

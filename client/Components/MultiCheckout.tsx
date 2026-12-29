@@ -138,7 +138,7 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
   if (allDone) {
     return (
       <div className="card-dark p-6 text-center sm:p-10">
-        <span className="inline-flex items-center rounded-pill bg-lime px-3 py-1 text-xs font-semibold text-ink">
+        <span className="inline-flex items-center rounded-pill bg-lime px-3 py-1 text-xs font-semibold text-coal">
           Confirmed
         </span>
         <h1 className="mt-4 font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
@@ -176,10 +176,10 @@ const MultiCheckout = ({ ids }: { ids: string[] }) => {
       {payable.length > 0 ? (
         <>
           <div className="card-lime mt-4 flex items-end justify-between gap-4">
-            <p className="eyebrow text-ink/60">
+            <p className="eyebrow text-coal/60">
               Total · {payable.length} slot{payable.length === 1 ? "" : "s"}
             </p>
-            <p className="font-heading text-3xl font-black leading-none text-ink">
+            <p className="font-heading text-3xl font-black leading-none text-coal">
               Rs {payTotal.toLocaleString()}
             </p>
           </div>

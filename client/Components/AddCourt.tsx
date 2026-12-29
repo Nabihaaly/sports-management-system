@@ -544,7 +544,7 @@ const AddCourts = ({ venueId, venueName, court, onClose, onCreated }: Props) => 
                           required
                           value={s.startTime}
                           onChange={(e) => updateSlot(i, { startTime: e.target.value })}
-                          className="input bg-white"
+                          className="input bg-sand"
                         />
                       </div>
                       <div>
@@ -557,7 +557,7 @@ const AddCourts = ({ venueId, venueName, court, onClose, onCreated }: Props) => 
                           required
                           value={s.endTime}
                           onChange={(e) => updateSlot(i, { endTime: e.target.value })}
-                          className="input bg-white"
+                          className="input bg-sand"
                         />
                       </div>
                       <button

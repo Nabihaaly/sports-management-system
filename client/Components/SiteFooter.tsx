@@ -1,13 +1,14 @@
 import Link from "next/link";
+import RacketBuddy from "./RacketBuddy";
 
-// Slim global footer (mounted once in layout.tsx). The policy links are the
-// pages payment-gateway reviews look for, so they must be on every page.
+// Slim global footer with the geometric pattern strip above it (mockup style).
+// The policy links are the pages payment-gateway reviews look for.
 const SiteFooter = () => (
-  <footer className="mt-16 border-t border-line">
+  <footer className="border-t border-line">
     <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-muted sm:flex-row">
-      <span className="inline-flex items-center gap-2 font-heading text-base font-black uppercase tracking-tight text-ink">
-        <span className="inline-block h-2.5 w-2.5 rounded-sm bg-lime" aria-hidden="true" />
-        Khiladi No.1
+      <span className="inline-flex items-center gap-2 font-heading text-base font-extrabold text-ink">
+        <RacketBuddy className="h-7 w-auto text-ink" />
+        Khellu
       </span>
 
       <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
@@ -17,7 +18,7 @@ const SiteFooter = () => (
         <Link href="/contact" className="transition hover:text-ink">Contact</Link>
       </nav>
 
-      <span>© {new Date().getFullYear()} Khiladi No.1</span>
+      <span>Made in Karachi · © {new Date().getFullYear()}</span>
     </div>
   </footer>
 );

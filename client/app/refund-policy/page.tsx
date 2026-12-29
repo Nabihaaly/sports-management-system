@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Refund policy · Khiladi No.1" };
+export const metadata = { title: "Refund policy · Khellu" };
 
 export default function RefundPolicyPage() {
   return (

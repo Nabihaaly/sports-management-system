@@ -75,7 +75,7 @@ function SavedContent() {
                     className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-coal/70 via-transparent to-transparent" />
                 <RatingBadge rating={v.rating} className="absolute right-16 top-4" />
                 <p className="eyebrow absolute bottom-4 left-5 text-white/85">{v.city}</p>
               </Link>

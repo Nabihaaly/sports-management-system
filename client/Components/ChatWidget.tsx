@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import RacketBuddy from "@/Components/RacketBuddy";
 import { useSports } from "@/Context/SportsContext";
 import { askChatbot } from "@/services/chat";
 
@@ -66,7 +67,7 @@ const MAX_LENGTH = 1000;
 const GREETING: ChatMessage = {
   id: 0,
   from: "bot",
-  text: "Hi! I'm the Khiladi No.1 assistant. Ask me anything about bookings, split payments, tournaments or rewards.",
+  text: "Hi! I'm the Khellu assistant. Ask me anything about bookings, split payments, tournaments or rewards.",
 };
 
 // Floating help chat, shown to logged-in users on every page.
@@ -130,16 +131,19 @@ export default function ChatWidget() {
   return (
     <>
       {isOpen && (
-        <div className="fixed bottom-24 right-4 z-[90] flex h-[min(560px,calc(100vh-8rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-2xl">
+        <div className="fixed bottom-24 right-4 z-[90] flex h-[min(560px,calc(100vh-8rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-sand shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between bg-forest px-5 py-4 text-white">
-            <div>
+            <div className="flex items-center gap-3">
+              <RacketBuddy className="h-10 w-auto shrink-0 text-white" />
+              <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-lime">
                 Help
               </p>
               <p className="font-heading text-lg font-black uppercase leading-none">
-                Khiladi No.1 assistant
+                Khellu assistant
               </p>
+              </div>
             </div>
             <button
               type="button"
@@ -224,9 +228,13 @@ export default function ChatWidget() {
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         aria-label={isOpen ? "Close chat" : "Open chat"}
-        className="fixed bottom-5 right-4 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-forest text-2xl text-white shadow-xl transition hover:scale-105"
+        className="fixed bottom-5 right-4 z-[90] flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink/20 bg-lime shadow-xl transition hover:scale-105"
       >
-        {isOpen ? "×" : "💬"}
+        {isOpen ? (
+          <span className="text-3xl leading-none text-coal">×</span>
+        ) : (
+          <RacketBuddy className="h-12 w-auto translate-y-1 text-coal" />
+        )}
       </button>
     </>
   );

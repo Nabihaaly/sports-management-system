@@ -78,9 +78,9 @@ const FeaturedVenues = ({ limit = 4 }: { limit?: number }) => {
                 className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-coal/80 via-coal/20 to-transparent" />
             {v.maxDiscountPercent > 0 && (
-              <span className="absolute left-4 top-4 rounded-pill bg-lime px-3 py-1 text-xs font-bold text-ink">
+              <span className="absolute left-4 top-4 rounded-pill bg-lime px-3 py-1 text-xs font-bold text-coal">
                 Up to {v.maxDiscountPercent}% off
               </span>
             )}

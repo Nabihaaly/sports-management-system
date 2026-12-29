@@ -124,7 +124,7 @@ const VenueReviews = ({ venueId, onRatingChange }: { venueId: string; onRatingCh
                   onClick={() => setStars(n)}
                   disabled={saving}
                   className={`flex h-10 w-10 items-center justify-center rounded-full border text-lg transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                    n <= stars ? "border-ink bg-ink text-lime" : "border-line bg-white text-muted hover:border-ink"
+                    n <= stars ? "border-ink bg-ink text-lime" : "border-line bg-sand text-muted hover:border-ink"
                   }`}
                 >
                   ★

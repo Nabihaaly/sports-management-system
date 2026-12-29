@@ -138,17 +138,17 @@ const Page = () => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="card-dark">
             <p className="eyebrow text-white/60">Today</p>
-            <p className="mt-3 font-heading text-4xl font-black leading-none">{todayCount}</p>
+            <p className="mt-3 font-heading text-4xl font-bold leading-none">{todayCount}</p>
             <p className="mt-2 text-sm text-white/70">bookings on court today</p>
           </div>
           <div className="card-lime">
-            <p className="eyebrow text-ink/60">Pending</p>
-            <p className="mt-3 font-heading text-4xl font-black leading-none">{pendingCount}</p>
-            <p className="mt-2 text-sm text-ink/70">awaiting payment</p>
+            <p className="eyebrow text-coal/60">Pending</p>
+            <p className="mt-3 font-heading text-4xl font-bold leading-none">{pendingCount}</p>
+            <p className="mt-2 text-sm text-coal/70">awaiting payment</p>
           </div>
           <div className="card-dark">
             <p className="eyebrow text-white/60">Confirmed revenue</p>
-            <p className="mt-3 font-heading text-4xl font-black leading-none">
+            <p className="mt-3 font-heading text-4xl font-bold leading-none">
               Rs {revenue.toLocaleString()}
             </p>
             <p className="mt-2 text-sm text-white/70">in the current filter</p>
@@ -220,7 +220,7 @@ const Page = () => {
           </div>
         ) : visible.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-line p-10 text-center">
-            <p className="font-heading text-2xl font-black uppercase tracking-tight">No bookings here</p>
+            <p className="font-heading text-2xl font-bold tracking-tight">No bookings here</p>
             <p className="mt-2 text-sm text-muted">
               Try another view or venue — new bookings show up as soon as players lock a slot.
             </p>
@@ -240,12 +240,12 @@ const Page = () => {
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-white/70">
                       {formatDate(b.bookingDate).split(" ")[0].replace(",", "")}
                     </span>
-                    <span className="font-heading text-xl font-black leading-none">
+                    <span className="font-heading text-xl font-bold leading-none">
                       {Number(b.bookingDate.split("-")[2])}
                     </span>
                   </div>
                   <div>
-                    <p className="font-heading text-lg font-bold uppercase leading-tight">
+                    <p className="font-heading text-lg font-bold leading-tight">
                       {format12h(b.startTime)} – {format12h(b.endTime)}
                     </p>
                     <p className="text-xs text-muted">{formatDate(b.bookingDate)}</p>
@@ -268,7 +268,7 @@ const Page = () => {
 
                 {/* Price + status */}
                 <div className="flex items-center justify-between gap-3 sm:w-44 sm:flex-col sm:items-end">
-                  <p className="font-heading text-xl font-black">
+                  <p className="font-heading text-xl font-bold">
                     Rs {b.totalPricePKR.toLocaleString()}
                   </p>
                   <div className="flex items-center gap-1.5">

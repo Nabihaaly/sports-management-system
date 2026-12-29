@@ -76,19 +76,19 @@ const Page = () => {
           {/* Player */}
           <div className={optionClass("PLAYER")}>
             {role === "PLAYER" && (
-              <span className="absolute right-5 top-5 inline-flex items-center rounded-pill bg-ink px-3 py-1 text-xs font-semibold text-white">
+              <span className="absolute right-5 top-5 inline-flex items-center rounded-pill bg-ink px-3 py-1 text-xs font-semibold text-cream">
                 Selected
               </span>
             )}
 
             <div className="space-y-3">
-              <p className="eyebrow text-ink/70">Player</p>
+              <p className="eyebrow text-coal/70">Player</p>
               <h2 className="font-heading text-4xl font-black uppercase tracking-tight leading-[0.95] sm:text-5xl">
                 Book
                 <br />
                 &amp; play
               </h2>
-              <p className="text-sm text-ink/80">
+              <p className="text-sm text-coal/80">
                 Find and book courts near you.
               </p>
             </div>
@@ -106,7 +106,7 @@ const Page = () => {
           {/* Venue Owner */}
           <div className={optionClass("OWNER")}>
             {role === "OWNER" && (
-              <span className="absolute right-5 top-5 inline-flex items-center rounded-pill bg-lime px-3 py-1 text-xs font-semibold text-ink">
+              <span className="absolute right-5 top-5 inline-flex items-center rounded-pill bg-lime px-3 py-1 text-xs font-semibold text-coal">
                 Selected
               </span>
             )}

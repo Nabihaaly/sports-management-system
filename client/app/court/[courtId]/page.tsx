@@ -94,7 +94,7 @@ const Calendar = ({
   ];
 
   return (
-    <div className="rounded-3xl border border-line bg-white p-4">
+    <div className="rounded-3xl border border-line bg-sand p-4">
 
       {/* Month and year navigation */}
 
@@ -198,9 +198,9 @@ const Calendar = ({
               aria-pressed={isSelected}
               className={`aspect-square rounded-2xl text-sm font-semibold transition ${
                 isSelected
-                  ? "bg-ink text-white"
+                  ? "bg-ink text-cream"
                   : enabled
-                  ? "bg-mist/60 text-ink hover:bg-lime"
+                  ? "bg-mist/60 text-coal hover:bg-lime"
                   : "cursor-not-allowed text-muted/50"
               } ${isToday && !isSelected ? "ring-1 ring-ink" : ""}`}
             >
@@ -507,8 +507,8 @@ const Page = () => {
                 </div>
 
                 <div className="card-lime shrink-0 px-5 py-4 text-left sm:min-w-[11rem] sm:text-right">
-                  <p className="eyebrow text-ink/60">Per slot</p>
-                  <p className="mt-1 font-heading text-3xl font-black uppercase leading-[0.95] tracking-tight text-ink">
+                  <p className="eyebrow text-coal/60">Per slot</p>
+                  <p className="mt-1 font-heading text-3xl font-black uppercase leading-[0.95] tracking-tight text-coal">
                     Rs {court.pricePerSlotPKR.toLocaleString()}
                   </p>
                 </div>
@@ -612,7 +612,7 @@ const Page = () => {
 
         {panelOpen && court && (
           <div
-            className="fixed inset-0 z-50 flex justify-end bg-ink/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex justify-end bg-coal/40 backdrop-blur-sm"
             onClick={() => setPanelOpen(false)}
           >
             <div
@@ -713,8 +713,8 @@ const Page = () => {
             : isBooked
             ? "border-mist bg-mist text-muted line-through"
             : selected?.id === slot.id
-            ? "border-lime bg-lime text-ink"
-            : "border-line bg-white text-ink hover:border-ink"
+            ? "border-lime bg-lime text-coal"
+            : "border-line bg-sand text-ink hover:border-ink"
         }`}
       >
         <span className="block">

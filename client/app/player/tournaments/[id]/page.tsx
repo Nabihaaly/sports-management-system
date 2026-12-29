@@ -160,7 +160,7 @@ const submitCounterOffer = async () => {
   if (error || !data) {
     return (
       <div className="min-h-screen bg-cream px-4 py-12">
-        <div className="max-w-3xl mx-auto bg-white border border-line rounded-3xl p-8 text-center">
+        <div className="max-w-3xl mx-auto bg-sand border border-line rounded-3xl p-8 text-center">
           <div className="text-4xl mb-4">🏆</div>
 
           <h1 className="font-heading text-2xl font-bold text-ink">
@@ -213,7 +213,7 @@ const submitCounterOffer = async () => {
         </Link>
 
         {/* Tournament Header */}
-        <div className="bg-white border border-line rounded-3xl p-6 sm:p-9 mb-7">
+        <div className="bg-sand border border-line rounded-3xl p-6 sm:p-9 mb-7">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5">
             <div>
               <p className="eyebrow mb-3">
@@ -258,7 +258,7 @@ const submitCounterOffer = async () => {
         {/* Tournament Schedule and Price */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
 
-          <div className="bg-white border border-line rounded-2xl p-5">
+          <div className="bg-sand border border-line rounded-2xl p-5">
             <div className="text-2xl mb-3">📅</div>
 
             <p className="text-xs text-ink/50">
@@ -270,7 +270,7 @@ const submitCounterOffer = async () => {
             </p>
           </div>
 
-          <div className="bg-white border border-line rounded-2xl p-5">
+          <div className="bg-sand border border-line rounded-2xl p-5">
             <div className="text-2xl mb-3">🕒</div>
 
             <p className="text-xs text-ink/50">
@@ -283,7 +283,7 @@ const submitCounterOffer = async () => {
             </p>
           </div>
 
-          <div className="bg-white border border-line rounded-2xl p-5">
+          <div className="bg-sand border border-line rounded-2xl p-5">
             <div className="text-2xl mb-3">🏟️</div>
 
             <p className="text-xs text-ink/50">
@@ -296,7 +296,7 @@ const submitCounterOffer = async () => {
             </p>
           </div>
 
-          <div className="bg-white border border-line rounded-2xl p-5">
+          <div className="bg-sand border border-line rounded-2xl p-5">
             <div className="text-2xl mb-3">💰</div>
 
             <p className="text-xs text-ink/50">
@@ -310,7 +310,7 @@ const submitCounterOffer = async () => {
         </div>
 
         {/* Selected Courts */}
-        <div className="bg-white border border-line rounded-3xl p-6 sm:p-8 mb-7">
+        <div className="bg-sand border border-line rounded-3xl p-6 sm:p-8 mb-7">
           <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
             <div>
               <p className="eyebrow mb-2">
@@ -359,7 +359,7 @@ const submitCounterOffer = async () => {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 mt-5">
-                    <div className="bg-white rounded-xl p-3">
+                    <div className="bg-sand rounded-xl p-3">
                       <p className="text-xs text-ink/50">
                         Sport
                       </p>
@@ -369,7 +369,7 @@ const submitCounterOffer = async () => {
                       </p>
                     </div>
 
-                    <div className="bg-white rounded-xl p-3">
+                    <div className="bg-sand rounded-xl p-3">
                       <p className="text-xs text-ink/50">
                         Maximum Players
                       </p>
@@ -392,7 +392,7 @@ const submitCounterOffer = async () => {
         </div>
 
         {/* Tournament Rules */}
-        <div className="bg-white border border-line rounded-3xl p-6 sm:p-8 mb-7">
+        <div className="bg-sand border border-line rounded-3xl p-6 sm:p-8 mb-7">
           <p className="eyebrow mb-2">
             PLEASE READ BEFORE BOOKING
           </p>
@@ -409,7 +409,7 @@ const submitCounterOffer = async () => {
         </div>
 
         {/* Included Facilities */}
-        <div className="bg-white border border-line rounded-3xl p-6 sm:p-8 mb-7">
+        <div className="bg-sand border border-line rounded-3xl p-6 sm:p-8 mb-7">
           <h2 className="font-heading text-2xl font-bold text-ink mb-5">
             Package Facilities
           </h2>
@@ -548,7 +548,7 @@ const submitCounterOffer = async () => {
                   type="button"
                   onClick={openCounterOffer}
                   disabled={isPastTournament}
-                  className="w-full sm:w-auto px-8 py-3 rounded-xl bg-lime text-ink font-bold hover:opacity-90 transition disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full sm:w-auto px-8 py-3 rounded-xl bg-lime text-coal font-bold hover:opacity-90 transition disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Make Counter Offer
                 </button>
@@ -619,7 +619,7 @@ const submitCounterOffer = async () => {
             min="1"
             value={counterPrice}
             onChange={(e) => setCounterPrice(e.target.value)}
-            className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
+            className="w-full rounded-xl border border-line bg-sand px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
             placeholder="Enter your price"
           />
           <p className="mt-1 text-xs text-ink/50">
@@ -636,7 +636,7 @@ const submitCounterOffer = async () => {
               type="time"
               value={counterStartTime}
               onChange={(e) => setCounterStartTime(e.target.value)}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
+              className="w-full rounded-xl border border-line bg-sand px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
             />
           </div>
 
@@ -648,7 +648,7 @@ const submitCounterOffer = async () => {
               type="time"
               value={counterEndTime}
               onChange={(e) => setCounterEndTime(e.target.value)}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
+              className="w-full rounded-xl border border-line bg-sand px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
             />
           </div>
         </div>
@@ -663,7 +663,7 @@ const submitCounterOffer = async () => {
             rows={3}
             maxLength={500}
             placeholder="Tell the venue owner why you are suggesting this offer..."
-            className="w-full resize-none rounded-xl border border-line bg-white px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
+            className="w-full resize-none rounded-xl border border-line bg-sand px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-ink"
           />
         </div>
 

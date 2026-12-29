@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import RequireRole from "@/Components/RequireRole";
+import { useSports } from "@/Context/SportsContext";
 import { getPaymentStatus, PaymentStatus } from "@/services/payments";
 
 // Safepay sends the player back here after paying (?payment=<our payment id>).
@@ -13,6 +14,8 @@ const GIVE_UP_MS = 2 * 60 * 1000;
 
 const Confirming = () => {
   const params = useSearchParams();
+  const { session } = useSports();
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0] || "champ";
   // Safepay appends its own ?tracker=... to our return URL, which can mangle
   // the payment param into "<id>?tracker=track_...". Keep only the id part,
   // and fall back to the tracker when the payment param is lost entirely.
@@ -75,10 +78,25 @@ const Confirming = () => {
   if (status === "PAID") {
     return (
       <div className={box}>
-        <p className="text-4xl" aria-hidden="true">✓</p>
-        <h1 className="section-title mt-3">Payment received</h1>
-        <p className="mt-2 text-sm text-muted">Your booking is confirmed. See you on the court!</p>
-        <Link href="/dashboard" className="btn-primary mt-6">Go to my dashboard</Link>
+        <span
+          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime font-heading text-2xl font-black text-coal"
+          aria-hidden="true"
+        >
+          ✓
+        </span>
+        <h1 className="mt-5 font-heading text-3xl font-black uppercase leading-tight tracking-tight text-ink">
+          See you on court,
+          <br />
+          {firstName}
+        </h1>
+        <p className="mt-3 text-sm text-muted">
+          Paid and confirmed. Your bookings are in your account, under My bookings.
+        </p>
+        <p className="mt-2 text-sm font-semibold text-ink">— Khellu</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link href="/account?tab=bookings" className="btn-primary">My bookings</Link>
+          <Link href="/venues" className="btn-outline">Book another court</Link>
+        </div>
       </div>
     );
   }

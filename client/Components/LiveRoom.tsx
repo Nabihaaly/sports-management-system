@@ -138,9 +138,9 @@ const Inner = ({ isHost, hostUserId, title, ending = false, onEnd }: Omit<Props,
 
           <div className="absolute left-4 top-4 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-pill bg-danger px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Live
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sand" /> Live
             </span>
-            <span className="rounded-pill bg-ink/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+            <span className="rounded-pill bg-coal/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
               {viewers.length} watching
             </span>
           </div>
@@ -151,7 +151,7 @@ const Inner = ({ isHost, hostUserId, title, ending = false, onEnd }: Omit<Props,
           {!isHost && (
             <StartAudio
               label="Tap for sound"
-              className="absolute bottom-4 right-4 rounded-pill bg-lime px-3 py-1.5 text-xs font-semibold text-ink"
+              className="absolute bottom-4 right-4 rounded-pill bg-lime px-3 py-1.5 text-xs font-semibold text-coal"
             />
           )}
         </div>
@@ -250,7 +250,7 @@ const ChatPanel = ({ hostUserId, disabled }: { hostUserId: string; disabled: boo
               <span className="font-semibold">
                 {m.from?.name || "Player"}
                 {m.from?.identity === hostUserId && (
-                  <span className="ml-1 rounded-pill bg-lime px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink">
+                  <span className="ml-1 rounded-pill bg-lime px-1.5 py-0.5 text-[10px] font-bold uppercase text-coal">
                     Host
                   </span>
                 )}

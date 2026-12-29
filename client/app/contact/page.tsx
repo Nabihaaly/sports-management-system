@@ -1,4 +1,4 @@
-export const metadata = { title: "Contact · Khiladi No.1" };
+export const metadata = { title: "Contact · Khellu" };
 
 // NOTE FOR THE TEAM: replace the email and phone below with the real ones
 // before applying to a payment gateway — reviews check that these work.
@@ -37,7 +37,7 @@ export default function ContactPage() {
       <div className="card p-6">
         <p className="eyebrow">Team</p>
         <p className="mt-2 text-sm leading-relaxed text-ink">
-          Khiladi No.1 is built and operated in Karachi, Pakistan. For anything about a specific
+          Khellu is built and operated in Karachi, Pakistan. For anything about a specific
           booking, include the booking reference from your account page so we can help faster.
         </p>
       </div>

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import DateStrip from "@/Components/DateStrip";
+import RacketBuddy from "@/Components/RacketBuddy";
 import RatingBadge from "@/Components/RatingBadge";
 import FavoriteButton from "@/Components/FavoriteButton";
 import { listVenues, VenueSummary } from "@/services/publicVenues";
@@ -18,7 +19,7 @@ const Explorer = () => {
   const [error, setError] = useState(false);
 
   const [query, setQuery] = useState("");
-  const [city, setCity] = useState("");
+  const [city, setCity] = useState("Karachi"); // launch city
   const [sport, setSport] = useState(params.get("sport") ?? "");
   const paramDate = params.get("date");
   const [date, setDate] = useState(
@@ -41,16 +42,14 @@ const Explorer = () => {
     () => Array.from(new Set(venues.flatMap((v) => v.sports))).sort(),
     [venues],
   );
-  const cities = useMemo(
-    () => Array.from(new Set(venues.map((v) => v.city).filter(Boolean))).sort(),
-    [venues],
-  );
+  // Launch city only (expand this list when new cities go live)
+  const cities = ["Karachi"];
 
   const day = weekdayOf(date);
   const q = query.trim().toLowerCase();
 
   const results = venues.filter((v) => {
-    if (city && v.city !== city) return false;
+    if (city && v.city?.toLowerCase() !== city.toLowerCase()) return false;
     if (q && !`${v.venueName} ${v.address} ${v.city}`.toLowerCase().includes(q)) return false;
     // open on the chosen day (for the chosen sport, if one is picked)
     const services = sport ? v.services.filter((s) => s.sport === sport) : v.services;
@@ -62,12 +61,14 @@ const Explorer = () => {
 
   return (
     <div className="page">
-      <div className="max-w-2xl space-y-2">
-        <p className="eyebrow">Book now</p>
-        <h1 className="page-title">Book your court</h1>
-        <p className="text-muted">
-          Pick a sport and a day. Open any venue to see its courts, photos, 3D view and free slots.
-        </p>
+      <div className="flex items-end justify-between gap-6 border-b border-line pb-6">
+        <div className="max-w-2xl space-y-2">
+          <h1 className="page-title">Book your court</h1>
+          <p className="text-sm text-muted">
+            Pick a sport and a day. Open any venue to see its courts, photos, 3D view and free slots.
+          </p>
+        </div>
+        <RacketBuddy className="hidden h-24 w-auto shrink-0 text-ink sm:block" />
       </div>
 
       {/* Filters */}
@@ -141,12 +142,12 @@ const Explorer = () => {
       ) : results.length === 0 ? (
         <div className="mt-4 rounded-3xl border border-dashed border-line p-10 text-center">
           <p className="font-heading text-2xl font-black uppercase tracking-tight text-ink">
-            {venues.length === 0 ? "Venues are being onboarded" : "No venues match"}
+            {venues.length === 0 ? "Venues are being onboarded" : "Khellu couldn\u2019t find anything"}
           </p>
           <p className="mt-2 text-sm text-muted">
             {venues.length === 0
               ? "Check back soon."
-              : `Nothing is open on ${capitalize(day)} with these filters. Try another day, sport or city.`}
+              : `Nothing is open on ${capitalize(day)} with these filters \u2014 try another day or sport.`}
           </p>
         </div>
       ) : (
@@ -168,9 +169,9 @@ const Explorer = () => {
                       className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-coal/70 via-transparent to-transparent" />
                   {v.maxDiscountPercent > 0 && (
-                    <span className="absolute left-4 top-4 rounded-pill bg-lime px-3 py-1 text-xs font-bold text-ink">
+                    <span className="absolute left-4 top-4 rounded-pill bg-lime px-3 py-1 text-xs font-bold text-coal">
                       Up to {v.maxDiscountPercent}% off
                     </span>
                   )}

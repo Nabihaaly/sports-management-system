@@ -18,7 +18,7 @@ type Session = { stream: LiveStream; token: string; url: string };
 
 const VISIBILITY: { value: LiveVisibility; title: string; text: string }[] = [
   { value: "FRIENDS", title: "Friends only", text: "Only players you are friends with can watch." },
-  { value: "PUBLIC", title: "Public", text: "Every player on Khiladi No.1 can watch." },
+  { value: "PUBLIC", title: "Public", text: "Every player on Khellu can watch." },
 ];
 
 const Broadcast = () => {
@@ -165,7 +165,7 @@ const Broadcast = () => {
                   onClick={() => setVisibility(v.value)}
                   aria-pressed={active}
                   className={`rounded-2xl border px-4 py-3 text-left transition ${
-                    active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"
+                    active ? "border-ink bg-ink text-cream" : "border-line bg-sand text-ink hover:border-ink"
                   }`}
                 >
                   <span className="block text-sm font-semibold">{v.title}</span>
