@@ -13,16 +13,21 @@ const RacketBuddy = ({
   simple = false,
   width,
   height,
+  greet = false,
 }: {
   className?: string;
   pose?: "wave" | "cheer" | "racket";
   simple?: boolean;
   width?: number;
   height?: number;
+  /** hop + racket wave once, shortly after mount (landing hero) */
+  greet?: boolean;
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const pupilsRef = useRef<SVGGElement | null>(null);
   const [blink, setBlink] = useState(false);
+  const [jump, setJump] = useState(false);
+  const jumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const blinkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Pupils follow the cursor: small, smooth, direct DOM updates (no re-render).
@@ -59,6 +64,7 @@ const RacketBuddy = ({
   useEffect(
     () => () => {
       if (blinkTimer.current) clearTimeout(blinkTimer.current);
+      if (jumpTimer.current) clearTimeout(jumpTimer.current);
     },
     [],
   );
@@ -83,10 +89,27 @@ const RacketBuddy = ({
     };
   }, []);
 
+  // Say hello once on page load (hero only).
+  useEffect(() => {
+    if (!greet) return;
+    const t = setTimeout(() => {
+      setJump(true);
+      jumpTimer.current = setTimeout(() => setJump(false), 620);
+    }, 1100);
+    return () => clearTimeout(t);
+  }, [greet]);
+
+  // Click: a happy little hop, with a blink on the way up.
   const doBlink = () => {
     setBlink(true);
     if (blinkTimer.current) clearTimeout(blinkTimer.current);
     blinkTimer.current = setTimeout(() => setBlink(false), 280);
+
+    setJump(false);
+    if (jumpTimer.current) clearTimeout(jumpTimer.current);
+    // next frame, so re-clicking mid-hop restarts the animation
+    requestAnimationFrame(() => setJump(true));
+    jumpTimer.current = setTimeout(() => setJump(false), 620);
   };
 
   return (
@@ -97,6 +120,7 @@ const RacketBuddy = ({
       width={width}
       height={height}
       onClick={doBlink}
+      style={jump ? { animation: "khellu-hop 600ms cubic-bezier(0.3, 1.2, 0.5, 1)" } : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="5"
@@ -104,17 +128,41 @@ const RacketBuddy = ({
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      <style>{`
+        @keyframes khellu-swing {
+          0%   { transform: rotate(0deg); }
+          25%  { transform: rotate(-30deg); }
+          55%  { transform: rotate(14deg); }
+          80%  { transform: rotate(-6deg); }
+          100% { transform: rotate(0deg); }
+        }
+        @keyframes khellu-hop {
+          0%   { transform: translateY(0) scaleY(1); }
+          18%  { transform: translateY(0) scaleY(0.86); }
+          45%  { transform: translateY(-16%) scaleY(1.06); }
+          70%  { transform: translateY(0) scaleY(0.94); }
+          100% { transform: translateY(0) scaleY(1); }
+        }
+      `}</style>
       {/* arms: only when holding the racket (navbar) */}
       {!simple && pose === "racket" && (
         <>
           <path d="M50 100 Q34 110 32 126" />
-          {/* arm up, holding a little racket */}
-          <path d="M110 92 Q126 76 128 62" />
-          <line x1="128" y1="62" x2="134" y2="46" />
-          <ellipse cx="138" cy="32" rx="11" ry="15" transform="rotate(18 138 32)" />
-          <g strokeWidth="2" opacity="0.8">
-            <line x1="131" y1="26" x2="146" y2="36" />
-            <line x1="133" y1="40" x2="142" y2="23" />
+          {/* arm + racket swing from the shoulder when Khellu is clicked */}
+          <g
+            style={{
+              transformBox: "view-box",
+              transformOrigin: "108px 94px",
+              animation: jump ? "khellu-swing 620ms ease-in-out" : undefined,
+            }}
+          >
+            <path d="M110 92 Q126 76 128 62" />
+            <line x1="128" y1="62" x2="134" y2="46" />
+            <ellipse cx="138" cy="32" rx="11" ry="15" transform="rotate(18 138 32)" />
+            <g strokeWidth="2" opacity="0.8">
+              <line x1="131" y1="26" x2="146" y2="36" />
+              <line x1="133" y1="40" x2="142" y2="23" />
+            </g>
           </g>
         </>
       )}

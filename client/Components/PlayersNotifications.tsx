@@ -343,6 +343,19 @@ export default function PlayersNotifications() {
     tournamentNoticeCount +
     rewardNotices.length;
 
+  // Shake the bell whenever the badge count goes up (new notification).
+  const prevCount = useRef(totalNotifications);
+  const [ring, setRing] = useState(false);
+  useEffect(() => {
+    if (totalNotifications > prevCount.current) {
+      setRing(true);
+      const t = setTimeout(() => setRing(false), 900);
+      prevCount.current = totalNotifications;
+      return () => clearTimeout(t);
+    }
+    prevCount.current = totalNotifications;
+  }, [totalNotifications]);
+
   return (
     <div className="relative" ref={panelRef}>
       {/* Notification bell button */}
@@ -364,6 +377,7 @@ export default function PlayersNotifications() {
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
+          className={ring ? "bell-ring" : undefined}
         >
           <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
           <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />

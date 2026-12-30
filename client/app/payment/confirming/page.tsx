@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import RequireRole from "@/Components/RequireRole";
+import RacketBuddy from "@/Components/RacketBuddy";
 import { useSports } from "@/Context/SportsContext";
 import { getPaymentStatus, PaymentStatus } from "@/services/payments";
 
@@ -78,12 +79,17 @@ const Confirming = () => {
   if (status === "PAID") {
     return (
       <div className={box}>
-        <span
-          className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime font-heading text-2xl font-black text-coal"
-          aria-hidden="true"
-        >
-          ✓
-        </span>
+        <div className="relative mx-auto w-fit" aria-hidden="true">
+          <span className="tick-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-lime text-coal">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path className="tick-draw" d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          {/* Khellu celebrates: jumps in a moment after the tick lands */}
+          <div className="khellu-cheer absolute -right-20 bottom-0">
+            <RacketBuddy pose="racket" greet className="h-16 w-auto text-ink" />
+          </div>
+        </div>
         <h1 className="mt-5 font-heading text-3xl font-black uppercase leading-tight tracking-tight text-ink">
           See you on court,
           <br />

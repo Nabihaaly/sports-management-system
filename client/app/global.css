@@ -43,16 +43,18 @@
 
 /* Dark theme: same token names, night palette (ThemeToggle flips it). */
 [data-theme="dark"] {
-  --color-forest: #121a30;
-  --color-forest-deep: #070b17;
+  /* page stays kheylo navy (#0a0f1f); surfaces sit a few steps lighter so
+     cards, panels and the dark banner read as separate layers, not one blob */
+  --color-forest: #1a2544;
+  --color-forest-deep: #0a0f1f;
   --color-lime: #b5ed60;
   --color-lime-dark: #a2dd4a;
   --color-cream: #0a0f1f;
-  --color-sand: #121a30;
-  --color-mist: #182238;
+  --color-sand: #151d36;
+  --color-mist: #1f2a48;
   --color-ink: #f6f1e6;
-  --color-muted: #8e99af;
-  --color-line: #232f4a;
+  --color-muted: #9aa5bc;
+  --color-line: #2c3a5c;
   --color-coal: #05080f;
   --color-success: #74dba0;
   --color-success-soft: #142e22;
@@ -60,12 +62,12 @@
   --color-warning-soft: #2e2712;
   --color-danger: #ff8574;
   --color-danger-soft: #351d22;
-  --color-maroon: #121a30;
-  --color-terracotta: #121a30;
-  --color-terracotta-dark: #070b17;
+  --color-maroon: #1a2544;
+  --color-terracotta: #1a2544;
+  --color-terracotta-dark: #0a0f1f;
   --color-sun: #b5ed60;
   --color-teal: #74dba0;
-  --color-cream-dark: #182238;
+  --color-cream-dark: #1f2a48;
 }
 
 html,
@@ -190,4 +192,197 @@ h3,
   .modal {
     @apply w-full max-w-md rounded-3xl border border-line bg-sand p-6 shadow-2xl;
   }
+}
+
+/* ------------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------------ */
+
+/* Scroll reveal (see Components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Step cards: lift on hover, press on click */
+.step-card {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+}
+.step-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 40px -22px rgba(10, 15, 31, 0.55);
+}
+.step-card:active {
+  transform: translateY(-2px) scale(0.985);
+  transition-duration: 90ms;
+}
+.step-card .step-num {
+  display: inline-block;
+  transform-origin: left bottom;
+  transition: transform 260ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.step-card:hover .step-num {
+  transform: scale(1.12);
+}
+
+/* Card 02: slot dashes fill one by one when the card scrolls in */
+.dash-fill {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.reveal.is-in .dash-fill {
+  animation: dash-fill 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dash-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Hero: heading, text, nav, book bar and Khellu come in one after another */
+.hero-in {
+  animation: hero-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 110ms);
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Split slider: each new Khellu buddy pops in */
+.khellu-pop {
+  animation: khellu-pop 380ms cubic-bezier(0.34, 1.5, 0.5, 1) both;
+  transform-origin: bottom center;
+}
+@keyframes khellu-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Users who turned animations off in their OS get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .dash-fill {
+    transform: none;
+  }
+  .hero-in,
+  .khellu-pop,
+  .tick-pop,
+  .khellu-cheer,
+  .route-in,
+  .slot-tile.is-picked,
+  .bell-ring,
+  .clock-live svg {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .tick-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+/* Slot tiles: press on tap, pop when picked */
+.slot-tile {
+  transition:
+    transform 160ms cubic-bezier(0.34, 1.4, 0.5, 1),
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms;
+}
+.slot-tile:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+.slot-tile:not(:disabled):active {
+  transform: scale(0.94);
+}
+.slot-tile.is-picked {
+  animation: slot-pop 320ms cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+@keyframes slot-pop {
+  0% { transform: scale(0.9); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Payment confirmed: circle pops, tick draws itself */
+.tick-pop {
+  animation: khellu-pop 420ms cubic-bezier(0.34, 1.5, 0.5, 1) both;
+}
+.tick-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: tick-draw 420ms ease-out 320ms forwards;
+}
+@keyframes tick-draw {
+  to { stroke-dashoffset: 0; }
+}
+.khellu-cheer {
+  animation: hero-in 500ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+}
+
+/* Notification bell: rings when a new notification arrives */
+.bell-ring {
+  transform-origin: 50% 10%;
+  animation: bell-ring 800ms ease-in-out;
+}
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-14deg); }
+  45% { transform: rotate(10deg); }
+  60% { transform: rotate(-7deg); }
+  75% { transform: rotate(3deg); }
+}
+
+/* Held-slot clock: slow pulse while a 10-minute hold is ticking */
+.clock-live svg {
+  animation: clock-pulse 2.4s ease-in-out infinite;
+}
+@keyframes clock-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.12); opacity: 0.75; }
+}
+
+/* Route change: new page fades in */
+.route-in {
+  animation: route-in 320ms ease-out both;
+}
+@keyframes route-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }

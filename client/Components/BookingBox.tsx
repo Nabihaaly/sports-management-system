@@ -414,9 +414,9 @@ const BookingBox = ({ courts, initialSport, initialDate, onCourtChange }: Props)
                               disabled={!free || submitting}
                               onClick={() => toggleSlot(c, s)}
                               aria-pressed={active}
-                              className={`rounded-2xl border px-2 py-2 text-center transition ${
+                              className={`slot-tile rounded-2xl border px-2 py-2 text-center transition ${
                                 active
-                                  ? "border-ink bg-lime text-coal"
+                                  ? "is-picked border-ink bg-lime text-coal"
                                   : free
                                     ? "border-line bg-sand text-ink hover:border-ink"
                                     : "border-transparent bg-mist text-muted"

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 import { useSports } from "@/Context/SportsContext";
@@ -42,15 +42,50 @@ const Navbar = () => {
   const { setshowsignin, setshowsignup, session, isLoggedIn } =
     useSports();
   const router = useRouter();
-  const pathname = usePathname();
-  // Landing has a full-bleed photo hero: the navbar floats transparent over it.
-  const onHero = pathname === "/";
+  // The landing hero is a rounded card now (like the dashboard banner), so the
+  // navbar is the normal light bar on every page. The flag stays so the
+  // transparent-over-photo styling is one line away if a full-bleed hero returns.
+  const onHero = false;
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus | null>(null);
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
+
+  // Auto-hiding sticky header ("headroom"): slides up when you scroll down,
+  // comes straight back when you scroll up.
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+  useEffect(() => {
+    lastY.current = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY;
+        const diff = y - lastY.current;
+        // ignore tiny jitters and the bounce at the very top
+        if (Math.abs(diff) < 6 || y < 80) {
+          if (y < 80) setHidden(false);
+          lastY.current = y;
+          return;
+        }
+        setHidden(diff > 0);
+        lastY.current = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
 
   // Account dropdown (opens on avatar click)
   const [acctOpen, setAcctOpen] = useState(false);
   const acctRef = useRef<HTMLDivElement | null>(null);
+
+  // While a menu is open the bar must stay put
+  const stuck = menuOpen || acctOpen;
 
   // Close on outside click / Esc — standard dropdown behavior
   useEffect(() => {
@@ -147,11 +182,13 @@ const Navbar = () => {
 
   return (
     <header
-      className={
+      className={`${
         onHero
           ? "absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-coal/60 via-coal/20 to-transparent"
           : "sticky top-0 z-40 border-b border-line bg-cream/85 backdrop-blur"
-      }
+      } transition-transform duration-300 ${
+        hidden && !stuck ? "-translate-y-full" : "translate-y-0"
+      }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
         {/* Logo → user ke role ka home */}
