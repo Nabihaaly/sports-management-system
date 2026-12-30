@@ -97,7 +97,9 @@ const HeldSlots = () => {
         aria-label="Held slots"
         title="Held slots"
         aria-expanded={open}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-pill text-muted transition hover:bg-mist hover:text-ink"
+        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-pill transition hover:bg-mist hover:text-ink ${
+          bookings.length > 0 ? "clock-live text-ink" : "text-muted"
+        }`}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

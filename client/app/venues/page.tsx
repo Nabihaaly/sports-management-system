@@ -68,7 +68,7 @@ const Explorer = () => {
             Pick a sport and a day. Open any venue to see its courts, photos, 3D view and free slots.
           </p>
         </div>
-        <RacketBuddy className="hidden h-24 w-auto shrink-0 text-ink sm:block" />
+        <RacketBuddy pose="racket" greet className="hidden h-24 w-auto shrink-0 text-ink sm:block" />
       </div>
 
       {/* Filters */}

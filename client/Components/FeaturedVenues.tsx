@@ -66,7 +66,7 @@ const FeaturedVenues = ({ limit = 4 }: { limit?: number }) => {
       {venues.map((v) => {
         const from = v.services.length ? Math.min(...v.services.map((s) => s.fromPricePKR)) : null;
         return (
-          <div key={v.id} className="relative transition hover:-translate-y-0.5">
+          <div key={v.id} className="relative transition duration-300 hover:-translate-y-1">
           <Link
             href={`/venue/${v.id}`}
             className="group relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-3xl bg-forest p-5 text-white"
@@ -90,11 +90,14 @@ const FeaturedVenues = ({ limit = 4 }: { limit?: number }) => {
               <h3 className="mt-1 font-heading text-2xl font-black uppercase leading-[0.95] tracking-tight">
                 {v.venueName}
               </h3>
-              <p className="mt-2 text-xs text-white/80">
-                {v.sports.slice(0, 3).join(" · ")}
-                {from !== null && ` · from Rs ${from.toLocaleString()}`}
-              </p>
-              <span className="btn-accent mt-4 px-4 py-2 text-xs">View venue</span>
+              {/* slides up from the bottom on hover (always visible on touch screens) */}
+              <div className="transition duration-300 ease-out md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
+                <p className="mt-2 text-xs text-white/80">
+                  {v.sports.slice(0, 3).join(" · ")}
+                  {from !== null && ` · from Rs ${from.toLocaleString()}`}
+                </p>
+                <span className="btn-accent mt-4 px-4 py-2 text-xs">View venue</span>
+              </div>
             </div>
           </Link>
           <FavoriteButton venueId={v.id} className="absolute right-4 top-4" />

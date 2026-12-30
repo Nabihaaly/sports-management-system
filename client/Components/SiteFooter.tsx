@@ -1,10 +1,15 @@
 import Link from "next/link";
 import RacketBuddy from "./RacketBuddy";
+import FooterKhellu from "./FooterKhellu";
 
-// Slim global footer with the geometric pattern strip above it (mockup style).
+// Slim global footer. Khellu peeks out of the line above it.
 // The policy links are the pages payment-gateway reviews look for.
 const SiteFooter = () => (
-  <footer className="border-t border-line">
+  <footer>
+    {/* Khellu peeks out of the footer line */}
+    <FooterKhellu />
+
+    <div className="border-t border-line">
     <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-muted sm:flex-row">
       <span className="inline-flex items-center gap-2 font-heading text-base font-extrabold text-ink">
         <RacketBuddy className="h-7 w-auto text-ink" />
@@ -19,6 +24,7 @@ const SiteFooter = () => (
       </nav>
 
       <span>Made in Karachi · © {new Date().getFullYear()}</span>
+    </div>
     </div>
   </footer>
 );

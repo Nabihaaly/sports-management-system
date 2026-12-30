@@ -57,8 +57,10 @@ const FavoriteButton = ({
       aria-pressed={saved}
       aria-label={label}
       title={label}
-      className={`z-10 inline-flex h-9 w-9 items-center justify-center rounded-pill bg-white/90 shadow-sm backdrop-blur transition hover:scale-105 ${
-        saved ? "text-danger" : "text-ink"
+      // bg is always white, so the heart must always be dark: `coal` stays
+      // dark in both themes (`ink` flips to cream in dark mode and vanished)
+      className={`z-10 inline-flex h-9 w-9 items-center justify-center rounded-pill bg-white/90 shadow-sm backdrop-blur transition hover:scale-110 active:scale-95 ${
+        saved ? "text-danger" : "text-coal"
       } ${className}`}
     >
       <Heart filled={saved} />

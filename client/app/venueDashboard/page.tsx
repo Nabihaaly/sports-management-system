@@ -11,6 +11,9 @@ import {
 } from "@/services/courts";
 import toast from "react-hot-toast";
 import RequireRole from "@/Components/RequireRole";
+import RacketBuddy from "@/Components/RacketBuddy";
+import Reveal from "@/Components/Reveal";
+import { useSports } from "@/Context/SportsContext";
 
 import ImagePicker from "@/Components/ImagePicker";
 import {
@@ -19,6 +22,9 @@ import {
 } from "@/services/venueApplication";
 
 const Page = () => {
+  const { session } = useSports();
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0] || "owner";
+
   const [venues, setVenues] = useState<OwnerVenue[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [showModal, setShowModal] = useState(false);
@@ -57,6 +63,8 @@ const Page = () => {
     (v) => v.id === selectedId
   );
 
+  const totalCourts = venues.reduce((n, v) => n + v.courts.length, 0);
+
   const toggleVenueActive = async () => {
     if (!selectedVenue) return;
 
@@ -87,67 +95,119 @@ const Page = () => {
   return (
     <RequireRole role="OWNER">
       <div className="page space-y-10">
-        {/* Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <p className="eyebrow">Owner</p>
+        {/* Salam banner — same shape as the player dashboard */}
+        <div className="relative overflow-hidden rounded-3xl bg-forest text-white">
+          <img
+            src="/images/hero-court.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-forest-deep/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-coal/80 via-transparent to-coal/30" />
 
-            <h1 className="page-title">
-              {selectedVenue
-                ? selectedVenue.venueName
-                : "Venue Dashboard"}
-            </h1>
+          <div className="relative flex flex-col justify-between gap-8 px-6 py-8 sm:min-h-[300px] sm:px-10 sm:py-10">
+            <div className="flex items-start justify-between gap-6">
+              <div>
+                <p className="hero-in text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70" style={{ "--i": 0 } as React.CSSProperties}>
+                  Owner dashboard
+                </p>
+                <h1 className="hero-in mt-2 font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
+                  Salam,
+                  <br />
+                  <span className="text-lime">{firstName}.</span>
+                </h1>
+                <p className="hero-in mt-3 max-w-sm text-sm text-white/85" style={{ "--i": 1 } as React.CSSProperties}>
+                  {loading
+                    ? "Loading your venues\u2026"
+                    : selectedVenue
+                      ? `Managing ${selectedVenue.venueName} \u2014 courts, photos and availability.`
+                      : "Add your first venue to start taking bookings."}
+                </p>
+              </div>
 
-            {selectedVenue && (
-              <p className="text-sm text-muted">
-                Manage your courts, photos and availability.
-              </p>
-            )}
+              {/* Right-side list, like the player dashboard */}
+              <nav aria-label="Your venues" className="hero-in hidden shrink-0 pt-2 text-right md:block" style={{ "--i": 2 } as React.CSSProperties}>
+                <ul className="space-y-4 text-sm font-semibold">
+                  {[
+                    {
+                      tag: "Your venues",
+                      label: loading
+                        ? "\u2026"
+                        : `${venues.length} listed \u00b7 ${totalCourts} court${totalCourts === 1 ? "" : "s"}`,
+                      href: "#your-venues",
+                    },
+                    { tag: "Bookings", label: "See who is coming", href: "/ownerBookings" },
+                    { tag: "Tournaments", label: "Packages and offers", href: "/tournaments/offers" },
+                  ].map((item) => (
+                    <li key={item.tag}>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
+                        {item.tag}
+                      </p>
+                      <Link
+                        href={item.href}
+                        className="group mt-0.5 inline-flex max-w-[16rem] items-center gap-2 text-white/90 transition hover:text-lime"
+                      >
+                        <span className="truncate">{item.label}</span>
+                        <span className="shrink-0 text-lime transition group-hover:-translate-x-0.5" aria-hidden="true">
+                          ◂
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            {/* glass stat bar */}
+            <div className="hero-in flex w-full max-w-2xl flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md" style={{ "--i": 3 } as React.CSSProperties}>
+              {[
+                { label: "Venue", value: selectedVenue ? selectedVenue.venueName : "None yet" },
+                {
+                  label: "Courts",
+                  value: selectedVenue
+                    ? `${selectedVenue.courts.length} court${selectedVenue.courts.length === 1 ? "" : "s"}`
+                    : "\u2014",
+                },
+                {
+                  label: "Status",
+                  value: selectedVenue ? (selectedVenue.isActive ? "Active" : "Inactive") : "\u2014",
+                },
+              ].map((item) => (
+                <div key={item.label} className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
+                    <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 max-w-[14rem] truncate text-sm font-semibold text-white">{item.value}</p>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                disabled={!selectedVenue || !selectedVenue.isActive}
+                className="ml-auto inline-flex items-center bg-lime py-2.5 pl-7 pr-6 text-sm font-bold text-coal transition hover:bg-lime-dark disabled:cursor-not-allowed disabled:opacity-50 [clip-path:polygon(16px_0,100%_0,100%_100%,0_100%,0_50%)]"
+              >
+                Add court
+              </button>
+            </div>
+
+            <div className="hero-in absolute bottom-6 right-8 hidden lg:block" style={{ "--i": 4 } as React.CSSProperties}>
+              <RacketBuddy pose="racket" greet className="h-28 w-auto text-white" />
+            </div>
           </div>
+        </div>
 
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-            <Link
-              href="/ownerBookings"
-              className="btn-outline flex-1 sm:flex-none"
-            >
-              View bookings
-            </Link>
-
-            <Link
-              href="/tournaments"
-              className="btn-outline flex-1 sm:flex-none"
-            >
-              View tournaments
-            </Link>
-
-            <Link
-              href="/tournaments/offers"
-              className="btn-outline flex-1 sm:flex-none"
-            >
-              Tournament offers
-            </Link>
-
-            <Link
-              href="/venueApplication"
-              className="btn-ghost flex-1 sm:flex-none"
-            >
-              + Add venue
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setShowModal(true)}
-              disabled={!selectedVenue || !selectedVenue.isActive}
-              className="btn-accent flex-1 sm:flex-none"
-            >
-              + Add court
-            </button>
-          </div>
+        {/* Quick links */}
+        <div className="flex flex-wrap gap-2">
+          <Link href="/ownerBookings" className="btn-outline">View bookings</Link>
+          <Link href="/tournaments" className="btn-outline">View tournaments</Link>
+          <Link href="/tournaments/offers" className="btn-outline">Tournament offers</Link>
+          <Link href="/venueApplication" className="btn-ghost">+ Add venue</Link>
         </div>
 
         {/* Venue selector */}
         {venues.length > 1 && (
-          <div className="space-y-2">
+          <div id="your-venues" className="scroll-mt-24 space-y-2">
             <p className="eyebrow">Your venues</p>
 
             <div className="flex flex-wrap gap-2">
@@ -216,7 +276,7 @@ const Page = () => {
         {selectedVenue && (
           <div className="space-y-10">
             {/* Selected venue panel */}
-            <section className="card overflow-hidden p-0">
+            <Reveal as="section" className="card overflow-hidden p-0">
               <div className="relative h-48 w-full overflow-hidden bg-forest sm:h-64">
                 {selectedVenue.images?.[0] ? (
                   <img
@@ -359,7 +419,7 @@ const Page = () => {
                   />
                 </div>
               </div>
-            </section>
+            </Reveal>
 
             {/* Courts */}
             <section className="space-y-4">

@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import RequireRole from "@/Components/RequireRole";
 import RequestToPlay from "@/Components/RequestToPlay";
 import RacketBuddy from "@/Components/RacketBuddy";
+import Reveal from "@/Components/Reveal";
 import { useSports } from "@/Context/SportsContext";
 import { getVenues, getMyBookings } from "../../services/playerDashboard";
 import {
@@ -179,18 +180,22 @@ const Page = () => {
           <div className="relative flex flex-col justify-between gap-8 px-6 py-8 sm:min-h-[300px] sm:px-10 sm:py-10">
             <div className="flex items-start justify-between gap-6">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
+                <p className="hero-in text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70" style={{ "--i": 0 } as React.CSSProperties}>
                   Player dashboard
                 </p>
-                <h1 className="mt-2 font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
+                <h1 className="hero-in mt-2 font-heading text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
                   Salam,
                   <br />
                   <span className="text-lime">{firstName}.</span>
                 </h1>
-                {subtitle && <p className="mt-3 max-w-sm text-sm text-white/85">{subtitle}.</p>}
+                {subtitle && (
+                  <p className="hero-in mt-3 max-w-sm text-sm text-white/85" style={{ "--i": 1 } as React.CSSProperties}>
+                    {subtitle}.
+                  </p>
+                )}
               </div>
               {/* Right-side list (hero style): what needs your attention */}
-              <nav aria-label="Your activity" className="hidden shrink-0 pt-2 text-right md:block">
+              <nav aria-label="Your activity" className="hero-in hidden shrink-0 pt-2 text-right md:block" style={{ "--i": 2 } as React.CSSProperties}>
                 <ul className="space-y-4 text-sm font-semibold">
                   {(loadingBookings || loadingRequests
                     ? [{ tag: "Loading", label: "…", href: "/dashboard" }]
@@ -237,7 +242,7 @@ const Page = () => {
             </div>
 
             {/* glass stat bar (hero wali book-bar jaisi) */}
-            <div className="flex w-full max-w-2xl flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
+            <div className="hero-in flex w-full max-w-2xl flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md" style={{ "--i": 3 } as React.CSSProperties}>
               {[
                 {
                   label: "Next game",
@@ -275,15 +280,14 @@ const Page = () => {
                 Book
               </Link>
             </div>
-            <RacketBuddy
-              pose="racket"
-              className="absolute bottom-6 right-8 hidden h-28 w-auto text-white lg:block"
-            />
+            <div className="hero-in absolute bottom-6 right-8 hidden lg:block" style={{ "--i": 4 } as React.CSSProperties}>
+              <RacketBuddy pose="racket" greet className="h-28 w-auto text-white" />
+            </div>
           </div>
         </div>
 
         {/* Find players */}
-        <section id="find-players" className="mt-10 scroll-mt-24 rounded-3xl bg-mist p-6 sm:p-8">
+        <Reveal as="section" className="mt-10 scroll-mt-24 rounded-3xl bg-mist p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-md">
               <h2 className="font-heading text-3xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-4xl">
@@ -326,7 +330,7 @@ const Page = () => {
                   {players.map((player) => {
                     const state = friendState[player.id];
                     return (
-                      <li key={player.id} className="flex items-center gap-3 rounded-2xl border border-line bg-sand p-3">
+                      <li key={player.id} className="khellu-pop flex items-center gap-3 rounded-2xl border border-line bg-sand p-3">
                         <Link href={`/players/${player.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
                           {player.profilePicture ? (
                             <img
@@ -366,15 +370,15 @@ const Page = () => {
               )}
             </div>
           )}
-        </section>
+        </Reveal>
 
         {/* Venues */}
-        <div className="mb-5 mt-12 flex items-end justify-between gap-4">
+        <Reveal className="mb-5 mt-12 flex items-end justify-between gap-4">
           <h2 className="page-title text-3xl sm:text-4xl">Courts you&apos;ll like</h2>
           {!loadingVenues && !venueError && venues.length > 0 && (
             <span className="chip">{venues.length} {venues.length === 1 ? "venue" : "venues"}</span>
           )}
-        </div>
+        </Reveal>
 
         {loadingVenues && (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
@@ -394,10 +398,10 @@ const Page = () => {
         )}
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {venues.map((v) => (
+          {venues.map((v, i) => (
+            <Reveal key={v.id} delay={(i % 3) * 90}>
             <div
-              key={v.id}
-              className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-3xl bg-forest transition hover:-translate-y-0.5"
+              className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-3xl bg-forest transition duration-300 hover:-translate-y-1"
             >
               {v.images?.[0] && (
                 <img
@@ -425,7 +429,8 @@ const Page = () => {
                     </span>
                   ))}
                 </div>
-                <div className="mt-4 flex items-center justify-between gap-3">
+                {/* slides up on hover (always visible on touch screens) */}
+                <div className="mt-4 flex items-center justify-between gap-3 transition duration-300 ease-out md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
                   <p className="text-xs font-medium text-white/70">
                     {v.courtCount} {v.courtCount === 1 ? "court" : "courts"}
                   </p>
@@ -435,6 +440,7 @@ const Page = () => {
                 </div>
               </div>
             </div>
+            </Reveal>
           ))}
         </div>
       </div>
